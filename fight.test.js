@@ -1,0 +1,8 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fight } from './fight.js';
+
+test('a hit reply line reaches the fight with its mob line', () => {
+  const f = fight({}, { type: 'reply', line: "hit 3 | So what's x then?" });
+  assert.deepEqual(f.reply, { tag: 'hit', steps: 3, mobLine: "So what's x then?" });
+});
