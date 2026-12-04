@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fight } from './fight.js';
+import { fight, start } from './fight.js';
 
 test('a hit reply line reaches the fight with its mob line', () => {
   const f = fight({}, { type: 'reply', line: "hit 3 | So what's x then?" });
@@ -10,4 +10,15 @@ test('a hit reply line reaches the fight with its mob line', () => {
 test('a reply without a reply line leaves the fight as it was', () => {
   const before = { reply: { tag: 'side', steps: 4, mobLine: 'Go on.' } };
   assert.equal(fight(before, { type: 'reply', line: 'Ready when you are.' }), before);
+});
+
+const reply = (state, line) => fight(state, { type: 'reply', line });
+
+test('a fight starts with both bars full', () => {
+  assert.equal(start.foe, 100);
+  assert.equal(start.health, 100);
+});
+
+test('a hit takes hp left over steps left + 1', () => {
+  assert.equal(reply(start, 'hit 3 | And then?').foe, 75);
 });
