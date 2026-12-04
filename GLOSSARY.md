@@ -9,12 +9,16 @@ One Codeforces problem played from statement to finisher or knockout.
 _Avoid_: session, round, drill
 
 **Opponent**:
-The Codeforces problem being fought, drawn as a mob picked at random from the roster. Its topic and rating stay hidden.
+The Codeforces problem being fought, drawn as a mob picked at random from the roster. Its topic and rating stay hidden. It talks the player through his own idea, asking only about what he has already said.
 _Avoid_: boss, monster, enemy
 
 **Mob**:
 One kind of enemy fighter the opponent can be drawn as. The player is always the same fighter; mobs vary.
 _Avoid_: skin, character
+
+**Element**:
+One of four variants every mob comes in, after Avatar's nations: fire, water, earth, air.
+_Avoid_: skin, palette, type
 
 **Topic**:
 The Codeforces tag a problem belongs to. Hidden during the fight; the player may ask for fights from one topic.
@@ -24,8 +28,12 @@ _Avoid_: category, world
 The player's attack that starts the moment he starts speaking and lands as a hit or a parry once Claude has judged what he said.
 _Avoid_: attack, turn
 
+**Route**:
+One correct way from the statement to a solution. A problem has many; the player's route is whichever one his steps are on.
+_Avoid_: path, approach, intended solution
+
 **Step**:
-One new piece of the player's reasoning that lies on a correct path to the solution and is backed by evidence.
+One new piece of the player's reasoning that lies on some route and is backed by evidence.
 _Avoid_: idea, progress
 
 **Hit**:
@@ -45,7 +53,7 @@ The player's bar, full at the start of every fight. Only hints drain it, and hin
 _Avoid_: HP bar, stat bar, lives
 
 **Hint**:
-One sentence of help on the next level of Vivek's chain (framework, concept, tactic), paid for with health. The last level, the form, is the answer and counts as quitting.
+Anything new the player has not said: one sentence on the next level of Vivek's chain (framework, concept, tactic), paid for with health. The last level, the form, is the answer and counts as quitting.
 _Avoid_: help, clue
 
 **Finisher**:
@@ -55,10 +63,6 @@ _Avoid_: win, AC kill
 **Elixir**:
 What a defeated opponent evaporates into: a vial holding the solution code in the player's ledger style, for him to paste into Codeforces.
 _Avoid_: scroll, loot, answer
-
-**Ceremony**:
-The celebration when Codeforces judges the pasted elixir code Accepted. A bonus: the fight was already won.
-_Avoid_: finisher, victory
 
 **Knockout**:
 A fight lost by quitting: asking for the answer. The opponent taunts and beats the player to zero health. Nothing earned is taken away.
