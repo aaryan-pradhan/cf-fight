@@ -84,68 +84,73 @@ Claude checks it on a small case.
 - Decision taken: Claude drops the final code; the player pastes and
   submits it. Practice only, never during a contest.
 
-## 4. Stack: a Claude Code mod
+## 4. Stack options (open)
 
-A mod runs inside the Claude Code terminal, so the game needs no second
-app.
+The game can be any kind of game. What is fixed: Claude Code drives it
+(judges steps, gives hints, writes the code), and the player stays in one
+cohesive experience without juggling apps. Options found:
 
-- Layout: `<mod>/.claude-plugin/plugin.json`, `hooks/hooks.json`
-  (`{"modules":["./register.tsx"]}`), `hooks/register.tsx` exporting
-  `register(on, options)`.
-- Pane beside the chat: `$.ui.open({ id, title })` plus a `ui.render` hook.
-  Components: `Box`, `Text`, `Progress`, `Raster`, `Markdown`.
-- `Raster`: a grid of cells (character, 24-bit fg and bg), up to 512x256,
-  repainted with `$.ui.blit` at about 60 fps via `$.clock.every`.
-- Sound: `$.audio.play({ asset })` through `afplay`; `$.audio.speak`.
-- `$.tool.register`: a `strike` tool Claude calls after judging a step.
-- `$.command.register`: `/fight <topic>`.
-- Needs a one-time "Turn on the mods" approval, or
-  `claude --plugin-dir <repo>`.
-- Status line alone: about 1 fps, no animation. Fallback only.
-- Not installed: `rich`, `textual`, `blessed`, `tmux`.
+- Browser game, Phaser 4 (stable April 2026): scenes, tweens, particles,
+  audio, camera shake and flash built in. A small local server bridges it
+  to the Claude Code session, as deck-studio already does (local server,
+  one tab reloaded in place, an `.inbox` file watched by Claude). Kaplay
+  suits jams; PixiJS only renders.
+  https://phaser.io/news/2026/04/phaser-vs-kaplay-vs-excalibur-2d-web-game-framework
+- Desktop app: Tauri (as Mr. Mak Workspace does: agent chat beside a
+  rendered view), or Godot (web export bundles are large; calling a local
+  server adds friction).
+- Claude Code mod: a pane beside the chat inside the terminal.
+  `$.ui.open` plus a `ui.render` hook; `Raster` is a grid of character
+  cells (24-bit colour, up to 512x256) repainted with `$.ui.blit` at about
+  60 fps; `$.audio.play` through `afplay`; `$.tool.register` for a `strike`
+  tool; `$.command.register` for `/fight`. Character graphics only. Needs
+  a one-time "Turn on the mods" approval or `claude --plugin-dir <repo>`.
+- Status line: about 1 fps, one line, no animation.
 
 ## 5. Look and feel
 
 - Game feel: hit-stop 80-150 ms, flash, shake, particles, slow-motion on
   the kill, a lasting mark (Nijman, "The Art of Screenshake"; Jonasson &
-  Purho, "Juice it or lose it").
+  Purho, "Juice it or lose it"; Swink, "Game Feel").
   https://dkliao.itch.io/the-art-of-screenshake-recreation/devlog/451576/quick-breakdown-of-all-the-effects
-- Cogmind: polished ASCII; particles stay on the grid; broken parts fly off
-  as punctuation. https://www.moddb.com/news/ascii-particle-effects
-- Zachtronics: one font, 2-3 colours plus one accent, little motion, UI
-  that belongs to the world.
-- Why cheap styles read as polished: one grid, one font, a small palette,
-  motion used sparingly.
-- Assets: Kenney.nl (CC0), jsfxr; macOS system sounds in
-  `/System/Library/Sounds` (personal use only).
+- Low-cost styles that read as polished: one grid, one font, a small
+  palette, motion used sparingly.
+  - Silhouette fighters (Shadow Fight): few assets, strong read.
+  - Cogmind: polished ASCII; particles stay on the grid.
+    https://www.moddb.com/news/ascii-particle-effects
+  - Zachtronics: 2-3 colours plus one accent; UI that belongs to the world.
+- Assets: Kenney.nl (CC0 art and audio), itch.io and OpenGameArt (check
+  each licence), jsfxr.
 
 ## 6. AI game-dev tools (from Stefan 3D's video)
 
-The video names Claude Code, Tripo, Hunyuan3D, Nano Banana Pro, GPT image,
-fal.ai, Higgsfield, Blender MCP, Unity CLI, Unreal Engine 5.9 (Unreal MCP,
-an Assistant panel hosting Claude Code), NVIDIA Kimodo and OpenCode. The
-3D and animation tools do not help a terminal ASCII game.
+The video names Claude Code, Tripo and Hunyuan3D (3D models), Nano Banana
+Pro and GPT image (images), fal.ai and Higgsfield (model aggregators),
+Blender MCP, Unity CLI, Unreal Engine 5.9 (Unreal MCP, an Assistant panel
+hosting Claude Code), NVIDIA Kimodo (text to motion, needs about 17 GB
+VRAM) and OpenCode. Which apply depends on the stack chosen: 2D sprites and
+images fit a browser game; 3D tools fit only a 3D game.
 
+- Tripo: text or image to 3D mesh; paid API, free tier non-commercial.
+  https://www.tripo3d.ai
+- fal.ai: pay-per-call aggregator with HTTP API and MCP (images, audio,
+  3D). https://fal.ai
+- Blender MCP (GPL-3.0): https://github.com/ahujasid/blender-mcp
 - Mr. Mak Workspace (MIT): a Tauri desktop app with agent chats beside HTML
-  reports; ships skills including `game-audio-workflow` and
-  `fal-ai-generation`. Worth reading for its audio skill.
+  reports; ships skills including `game-audio-workflow`,
+  `fal-ai-generation`, `img2threejs`.
   https://github.com/witnesstodark/mr-mak-workspace
 - Workflow advice kept: prototype the riskiest mechanic first; make it fun
   before adding art; the human owns the ideas; review every stage; remove
   ambiguity from design docs, because an agent picks one reading at random.
 
-Tools that fit this game:
+Sound and effects, any stack:
 
-- Enemy art: draw sprites by hand (Claude), or convert an image with
-  `chafa --format symbols --colors full -s 40x20 img.png` (brew, LGPL).
-  Hand-made sprites are often cleaner at small sizes.
-- Sound: jsfxr / sfxr.me (MIT; `sfxr-to-wav` CLI from the `sfxr.js` npm
-  package) for retro blips owned outright. `sox` (brew) to trim and pitch,
-  or to synthesise: `sox -n hit.wav synth 0.08 square 220 fade 0 0.08 0.05`.
-  Kenney audio packs (CC0) by hand. ElevenLabs Sound Effects has an MCP,
-  but the free tier needs attribution. Stable Audio Open Small runs
+- jsfxr / sfxr.me (MIT; `sfxr-to-wav` CLI from the `sfxr.js` npm package)
+  for retro effects owned outright. `sox` (brew) to trim, pitch or
+  synthesise. Kenney audio packs (CC0). ElevenLabs Sound Effects has an
+  MCP; the free tier needs attribution. Stable Audio Open Small runs
   locally.
-- Text effects: `figlet` / `toilet` (brew) for KO banners;
-  TerminalTextEffects (MIT, pipx) for explode and decrypt effects.
-- In code: shake by row offset, hit-flash by inverting colours for 1-2
-  frames, hit-stop pauses, `afplay -v` in the background.
+- Character-art extras, if a text style is chosen: `chafa` converts images
+  to coloured symbols; `figlet` / `toilet` for banners;
+  TerminalTextEffects for explode and decrypt effects.
