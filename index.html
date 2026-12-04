@@ -6,15 +6,23 @@
 <link rel="stylesheet" href="/xterm.css">
 <style>
   body { margin: 0; height: 100vh; display: flex; background: #b7a07d; font-family: Lato, sans-serif; }
-  #arena { flex: 1; display: flex; align-items: center; justify-content: center; }
+  #left { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #arena { display: flex; justify-content: center; padding: 8px; }
+  #statement { flex: 1; overflow-y: auto; margin: 0 8px 8px; padding: 4px 16px; background: #eee3d3;
+    border: 2px solid #cba86f; color: #222; line-height: 1.5; }
+  #statement p { white-space: pre-wrap; }
+  #statement pre { background: #fff8ee; border: 1px solid #cba86f; padding: 6px 8px; }
+  #statement .limits, #statement .label { font-size: 0.85em; }
   #term { flex: 1; background: #000; padding: 8px; border-left: 4px solid #cba86f; }
 </style>
 <script src="/phaser.js"></script>
 <script src="/xterm.js"></script>
 <script src="/addon-fit.js"></script>
+<script src="/katex.js"></script>
+<script src="/auto-render.js"></script>
 </head>
 <body>
-<div id="arena"></div>
+<div id="left"><div id="arena"></div><div id="statement"></div></div>
 <div id="term"></div>
 <script type="module">
 import { fight } from '/fight.js';
@@ -109,12 +117,32 @@ addEventListener('keyup', (e) => {
   if (e.code === 'Space' && winding) { winding = false; hang(); }
 }, true);
 
+// Statement: the userscript's post, as plain text with its maths rendered.
+const panel = document.getElementById('statement');
+function show(s) {
+  const add = (tag, text, cls = '') => panel.appendChild(Object.assign(document.createElement(tag), { textContent: text, className: cls }));
+  panel.replaceChildren();
+  add('h2', s.title);
+  add('div', s.limits, 'limits');
+  for (const { name, text } of s.sections) { if (name) add('h3', name); add('p', text); }
+  s.examples.forEach((e, i) => {
+    add('h3', `Example ${i + 1}`);
+    add('div', 'Input', 'label'); add('pre', e.input);
+    add('div', 'Output', 'label'); add('pre', e.output);
+  });
+  if (s.note) { add('h3', 'Note'); add('p', s.note); }
+  renderMathInElement(panel, { output: 'mathml', throwOnError: false, delimiters: [
+    { left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+}
+
 // Replies: the Stop hook's line, through the fight rules, onto the arena.
 let state = {};
-new EventSource('/events').onmessage = (e) => {
+const events = new EventSource('/events');
+events.addEventListener('statement', (e) => show(JSON.parse(e.data)));
+events.addEventListener('reply', (e) => {
   const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });
   if (next !== state) react((state = next).reply);
-};
+});
 </script>
 </body>
 </html>
