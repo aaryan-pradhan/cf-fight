@@ -177,3 +177,27 @@ Sound and effects, any stack:
   Cloudflare challenge. It must be its own tab or window.
 - One command can open and tile Chrome, Terminal and the game with
   `osascript` (`set bounds of front window`), with nothing to install.
+
+## 8. Engine and forkable fighting games
+
+- Phaser 4.2.1 (MIT, 41k stars) ships 28 official agent skills:
+  `npx -y skills add phaserjs/phaser --agent claude-code`. KaTeX renders
+  statements (CF's `$$$` becomes `$`). Hit-stop via `time.timeScale` and
+  `anims.globalTimeScale`.
+- Godot 4: community MCP servers only (Coding-Solo/godot-mcp); godot-xterm
+  is tested mainly on Linux; no LaTeX.
+- Terminal: `@xterm/xterm` 6 with fit and webgl addons, `node-pty` 1.1.0,
+  one Node server that also takes `POST /event` from Claude. References:
+  vultuk/claude-code-web, zbc0315/cc-web. Bind to 127.0.0.1.
+- No clean fork exists:
+  - chriscourses/fighting-game: vanilla JS canvas, about 13 KB, driven by
+    plain `attack()` / `takeHit()` calls; no code licence, so rewrite the
+    pattern instead of forking.
+  - AndreaJens/rakugaki-rumble: Godot 4.2, MIT code, art all rights
+    reserved. https://dermondhase.itch.io/rakugaki-rumble
+  - Fxll3n/FightEngine: Godot 4.5 hitbox plugin, MIT, demo depth.
+  - Castagne (Godot 3), Sakuga-Engine (C#), Ikemen GO, OpenBOR: too heavy or
+    hard to drive by events.
+- Art: LuizMelo Martial Hero 1 and 2, CC0 (idle, run, jump, two attacks,
+  take hit, death; no block). Oak Woods background forbids redistribution,
+  so not in a public repo.
