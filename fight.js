@@ -7,8 +7,10 @@ export function fight(state, event) {
   if (!m) return state;
   const [, tag, steps, mobLine, words] = m;
   const s = Number(steps);
-  const shares = { hit: 1, crit: 3 }[tag] ?? 0; // a share is hp left / (steps left + 1)
-  const foe = state.foe * Math.max(s + 1 - shares, Math.min(s, 1)) / (s + 1);
+  // The bar is s + 1 equal shares; a hit breaks 1, a crit 3, but while any
+  // step is left at least one share stands: only steps left 0 finishes.
+  const shares = { hit: 1, crit: 3 }[tag] ?? 0;
+  const foe = state.foe * Math.max(s + 1 - shares, s > 0 ? 1 : 0) / (s + 1);
   const pieces = foe < state.foe ? [...state.pieces, { hp: state.foe - foe, words }] : state.pieces;
   return { ...state, foe, pieces, reply: { tag, steps: s, mobLine } };
 }
