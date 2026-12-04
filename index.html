@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cf-fight</title>
+<link rel="stylesheet" href="/xterm.css">
+<style>
+  body { margin: 0; height: 100vh; display: flex; background: #b7a07d; font-family: Lato, sans-serif; }
+  #arena { flex: 1; display: flex; align-items: center; justify-content: center; }
+  #term { flex: 1; background: #000; padding: 8px; border-left: 4px solid #cba86f; }
+</style>
+<script src="/phaser.js"></script>
+<script src="/xterm.js"></script>
+<script src="/addon-fit.js"></script>
+</head>
+<body>
+<div id="arena"></div>
+<div id="term"></div>
+<script type="module">
+import { fight } from '/fight.js';
+
+// Terminal: the player's real claude, over the server's WebSocket.
+const term = new Terminal({ fontSize: 14 });
+const fit = new FitAddon.FitAddon();
+term.loadAddon(fit);
+term.open(document.getElementById('term'));
+fit.fit();
+term.focus();
+const ws = new WebSocket(`ws://${location.host}`);
+const send = (m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
+ws.onopen = () => send({ cols: term.cols, rows: term.rows });
+ws.onmessage = (e) => term.write(e.data);
+term.onData((input) => send({ input }));
+term.onResize(({ cols, rows }) => send({ cols, rows }));
+addEventListener('resize', () => fit.fit());
+
+// Arena: plain shapes until the art lands.
+const FLOOR = 240, HOME = 180;
+let s, player, mob, say, hanging;
+new Phaser.Game({
+  type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3',
+  scene: { create() {
+    s = this;
+    s.add.rectangle(320, 350, 640, 100, 0xcba86f);
+    player = s.add.rectangle(HOME, FLOOR, 50, 120, 0x222222);
+    mob = s.add.rectangle(460, FLOOR, 60, 120, 0xfa5c5c);
+    say = s.add.text(460, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
+      align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
+  } },
+});
+
+const tween = (targets, props) => s.tweens.add({ targets, ...props });
+const home = () => tween(player, { x: HOME, y: FLOOR, angle: 0, duration: 250, delay: 250 });
+
+// Freeze-frame: stop every tween for a beat, then carry on.
+function freeze(ms, then) {
+  s.tweens.pauseAll();
+  setTimeout(() => { s.tweens.resumeAll(); then(); }, ms);
+}
+
+function windup() {
+  s.tweens.killTweensOf(player);
+  tween(player, { x: HOME - 40, angle: -15, duration: 300 });
+}
+
+function hang() {
+  hanging = tween(player, { y: FLOOR - 8, duration: 250, yoyo: true, repeat: -1 });
+}
+
+function react({ tag, mobLine }) {
+  hanging?.remove();
+  s.tweens.killTweensOf(player);
+  say.setText(mobLine).setColor(tag === 'parry' ? '#fa5c5c' : '#222');
+  const lunge = (x, onComplete) => tween(player, { x, y: FLOOR, angle: 20, duration: 90, ease: 'Quad.easeIn', onComplete });
+
+  if (tag === 'hit' || tag === 'crit') lunge(400, () => {
+    const crit = tag === 'crit';
+    const slash = s.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
+      .lineBetween(mob.x - 50, mob.y - 70, mob.x + 50, mob.y + 70);
+    s.cameras.main.flash(120, 255, 255, 255);
+    s.cameras.main.shake(crit ? 400 : 200, crit ? 0.03 : 0.012);
+    mob.setFillStyle(0xffffff);
+    freeze(crit ? 220 : 110, () => {
+      mob.setFillStyle(0xfa5c5c);
+      tween(slash, { alpha: 0, duration: 300, onComplete: () => slash.destroy() });
+      tween(mob, { x: 500, duration: 120, yoyo: true });
+      home();
+    });
+  });
+  else if (tag === 'side') {
+    tween(mob, { x: 560, duration: 120, yoyo: true, hold: 250 });
+    lunge(400, home);
+  }
+  else if (tag === 'parry') lunge(390, () => {
+    s.cameras.main.shake(100, 0.006);
+    tween(player, { x: HOME - 60, angle: -25, duration: 200, ease: 'Back.easeOut', onComplete: home });
+    tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 200 }); // taunt hop
+  });
+  else home();
+}
+
+// Swing: Claude's voice records while Space is held (detected from key
+// repeat), so the swing winds up on the first repeat and hangs on release.
+let winding = false;
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.repeat && !winding) { winding = true; windup(); }
+}, true);
+addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && winding) { winding = false; hang(); }
+}, true);
+
+// Replies: the Stop hook's line, through the fight rules, onto the arena.
+let state = {};
+new EventSource('/events').onmessage = (e) => {
+  const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });
+  if (next !== state) react((state = next).reply);
+};
+</script>
+</body>
+</html>
