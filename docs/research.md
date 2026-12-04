@@ -215,3 +215,13 @@ Sound and effects, any stack:
 - Free CC0 LuizMelo mobs: Martial Hero 2, Fantasy Warrior, Hero Knight,
   Medieval Warrior Pack (a buyer reports missing animations; check).
   Dark Knight and Ghost Warrior are CC0 but $8. None has block or taunt.
+- More free mobs that may live in a public repo:
+  - LuizMelo, CC0 ("Credits are not required"): Martial Hero 3, Evil
+    Wizard 1/2/3, Medieval King 1/2, Huntress 1, Monsters Creatures Fantasy
+    (skeleton, goblin, mushroom, flying eye), Medieval Warrior Pack 2/3,
+    Hero Knight 2, Wizard Pack. Huntress 2 is 30x30, too small.
+  - chierit Elementals, free tier, CC-BY 4.0 (credit "chierit"): Fire
+    Knight, Wind Hashashin, Metal Bladekeeper, Ground Monk, Water Priestess,
+    Leaf Ranger, Crystal Mauler. Include a `defend` animation.
+  - Not redistributable: aamatniekss Fantasy Knight, clembod Bringer of
+    Death, LuizMelo Knight Pack; xzany packs are a grey area.
