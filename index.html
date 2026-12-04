@@ -7,6 +7,13 @@
 <style>
   body { margin: 0; height: 100vh; display: flex; background: #b7a07d; font-family: Lato, sans-serif; }
   #left { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #bars { display: flex; gap: 8px; width: 640px; margin: 8px auto 0; }
+  .bar { display: flex; height: 32px; overflow: hidden; border: 2px solid #cba86f; background: #eee3d3; }
+  .bar > * { flex: none; box-sizing: border-box; }
+  #health { width: 160px; } #health i { background: #222; }
+  #foe { flex: 1; } #foe i { background: #fa5c5c; }
+  .piece { overflow: hidden; padding: 1px 4px; border-left: 2px dashed #cba86f; font-size: 11px; line-height: 1.3;
+    color: #222; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   #arena { display: flex; justify-content: center; padding: 8px; }
   #statement { flex: 1; overflow-y: auto; margin: 0 8px 8px; padding: 4px 16px; background: #eee3d3;
     border: 2px solid #cba86f; color: #222; line-height: 1.5; }
@@ -22,10 +29,12 @@
 <script src="/auto-render.js"></script>
 </head>
 <body>
-<div id="left"><div id="arena"></div><div id="statement"></div></div>
+<div id="left">
+<div id="bars"><div class="bar" id="health"><i></i></div><div class="bar" id="foe"></div></div>
+<div id="arena"></div><div id="statement"></div></div>
 <div id="term"></div>
 <script type="module">
-import { fight } from '/fight.js';
+import { fight, start } from '/fight.js';
 
 // Terminal: the player's real claude, over the server's WebSocket.
 const term = new Terminal({ fontSize: 14 });
@@ -75,7 +84,16 @@ function hang() {
   hanging = tween(player, { y: FLOOR - 8, duration: 250, yoyo: true, repeat: -1 });
 }
 
-function react({ tag, mobLine }) {
+// Bars: the opponent's drains from the right; each broken piece keeps the player's words.
+function bars({ health, foe, pieces }) {
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  document.querySelector('#health i').style = `width: ${health}%`;
+  document.getElementById('foe').replaceChildren(el('i', { style: `width: ${foe}%` }),
+    ...pieces.toReversed().map(({ hp, words = '' }) => el('span', { className: 'piece', textContent: words, title: words, style: `width: ${hp}%` })));
+}
+
+function react(f) {
+  const { tag, mobLine } = f.reply;
   hanging?.remove();
   scene.tweens.killTweensOf(player);
   say.setText(mobLine).setColor(tag === 'parry' ? '#fa5c5c' : '#222');
@@ -88,10 +106,12 @@ function react({ tag, mobLine }) {
     scene.cameras.main.flash(120, 255, 255, 255);
     scene.cameras.main.shake(crit ? 400 : 200, crit ? 0.03 : 0.012);
     mob.setFillStyle(0xffffff);
+    bars(f);
     freeze(crit ? 220 : 110, () => {
       mob.setFillStyle(0xfa5c5c);
       tween(slash, { alpha: 0, duration: 300, onComplete: () => slash.destroy() });
-      tween(mob, { x: 500, duration: 120, yoyo: true });
+      if (f.foe === 0) tween(mob, { alpha: 0, y: FLOOR - 80, duration: 900 }); // finisher: it evaporates
+      else tween(mob, { x: 500, duration: 120, yoyo: true });
       home();
     });
   });
@@ -136,12 +156,13 @@ function show(s) {
 }
 
 // Replies: the Stop hook's line, through the fight rules, onto the arena.
-let state = {};
+let state = start;
+bars(state);
 const events = new EventSource('/events');
 events.addEventListener('statement', (e) => show(JSON.parse(e.data)));
 events.addEventListener('reply', (e) => {
   const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });
-  if (next !== state) react((state = next).reply);
+  if (next !== state) react(state = next);
 });
 </script>
 </body>
