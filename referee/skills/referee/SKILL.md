@@ -13,6 +13,10 @@ say (load that skill and read only those two sections; the game does the
 rest). Every idea is his. Never add a step he has not said. Run no
 commands mid-fight.
 
+The statement arrives once, as context on one of his messages: judge
+every swing against it. He reads it in the game; never quote it back,
+and never name its topic or rating.
+
 ## Judge each swing
 
 - `hit`: a new step on some correct route, backed by evidence.
