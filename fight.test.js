@@ -32,8 +32,8 @@ test('a sidestep or a parry deals nothing', () => {
   assert.equal(reply(start, 'parry 4 | Ha! Try again.').foe, 100);
 });
 
-test('a crit leaves the bar standing while steps are left', () => {
-  assert.equal(reply(start, 'crit 1 | Close.').foe, 50);
+test('a crit near the end can land the finisher early', () => {
+  assert.equal(reply(start, 'crit 1 | Close.').foe, 0);
 });
 
 test('the finisher lands when steps left reaches zero', () => {
