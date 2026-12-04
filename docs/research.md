@@ -154,3 +154,26 @@ Sound and effects, any stack:
 - Character-art extras, if a text style is chosen: `chafa` converts images
   to coloured symbols; `figlet` / `toilet` for banners;
   TerminalTextEffects for explode and decrypt effects.
+
+## 7. Layout: embedding the terminal, linking windows
+
+- Prior art for an agent CLI inside a UI:
+  - Mr. Mak Workspace runs the real CLI in a pty: `node-pty` plus
+    `@xterm/xterm` over a websocket. Voice is its own Whisper dictation,
+    not Claude's `/voice`.
+  - siteboon/claudecodeui (about 15k stars) rebuilds the chat on the Agent
+    SDK and adds a `node-pty` shell tab.
+  - ttyd (12.7k stars, brew 1.7.7) serves any command as a terminal web
+    page.
+- `/voice` records through a native module from the mic of the machine
+  running `claude`, so it should work in a local ttyd page (unverified). A
+  held key is detected from key-repeat events, which browsers send
+  (unverified).
+  https://code.claude.com/docs/en/voice-dictation
+- ttyd: `ttyd -i lo0 -p 7681 -W -O -c user:pass claude`. Anyone who
+  reaches the port gets a shell running as the user, so bind to loopback
+  and set credentials.
+- Codeforces cannot be framed: `x-frame-options: SAMEORIGIN`, plus a
+  Cloudflare challenge. It must be its own tab or window.
+- One command can open and tile Chrome, Terminal and the game with
+  `osascript` (`set bounds of front window`), with nothing to install.
