@@ -38,7 +38,7 @@ End every reply with exactly one line, plain text, no backticks or bold:
   interviewer: ask only inside his own idea and his own variables. On a
   parry it is a taunt.
 - `his words`: on a `hit` or `crit` only, the step in his own words,
-  quoted from what he said, at most 8 words. Leave the field and its
+  copied from what he said, at most 8 words, no quote marks. Leave the field and its
   `|` off on any other tag.
 
 Say nothing before the reply line unless he asks you something. Before
