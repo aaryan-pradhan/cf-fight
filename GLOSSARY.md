@@ -17,7 +17,7 @@ One kind of enemy fighter the opponent can be drawn as. The player is always the
 _Avoid_: skin, character
 
 **Element**:
-One of four variants every mob comes in, after Avatar's nations: fire, water, earth, air.
+A colour-and-effect variant every mob comes in, such as fire, water, electric or psychic. The player's fighter has none.
 _Avoid_: skin, palette, type
 
 **Topic**:
