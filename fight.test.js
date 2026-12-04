@@ -39,3 +39,14 @@ test('a crit leaves the bar standing while steps are left', () => {
 test('the finisher lands when steps left reaches zero', () => {
   assert.equal(reply(reply(start, 'hit 2 | And?'), 'hit 0 | No...').foe, 0);
 });
+
+test('switching to a longer route re-measures without healing the bar', () => {
+  const f = reply(start, 'hit 3 | And then?');
+  assert.equal(reply(f, 'side 9 | Hm.').foe, 75);
+  assert.equal(reply(f, 'hit 9 | A new way?').foe, 67.5);
+});
+
+test('each broken piece shows the player\'s words for that step', () => {
+  const f = reply(reply(start, 'hit 3 | And then? | sort by deadline'), 'parry 3 | Ha!');
+  assert.deepEqual(f.pieces, [{ hp: 25, words: 'sort by deadline' }]);
+});
