@@ -19,8 +19,13 @@ async function statement() {
   const st = doc.querySelector('.problem-statement');
   if (!st) return; // a Cloudflare check: the script runs again on the real page
   const maths = (s) => s.replaceAll('$$$', '$');
-  const text = (el) => el ? [...el.querySelectorAll('p:not(li p), li')]
-    .map((e) => (e.tagName === 'LI' ? '- ' : '') + maths(e.textContent.trim())).join('\n\n') : '';
+  const text = (el) => {
+    if (!el) return '';
+    el.querySelector('.section-title')?.remove();
+    const parts = [...el.querySelectorAll('p:not(li p), li')];
+    if (!parts.length) return maths(el.textContent.trim()); // older statements: bare text
+    return parts.map((e) => (e.tagName === 'LI' ? '- ' : '') + maths(e.textContent.trim())).join('\n\n');
+  };
   const pre = (el) => {
     el.querySelectorAll('br').forEach((b) => b.replaceWith('\n'));
     el.querySelectorAll('div').forEach((d) => d.append('\n'));
