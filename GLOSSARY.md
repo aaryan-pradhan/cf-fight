@@ -78,6 +78,14 @@ _Avoid_: revenge
 A tactic the player used in a won fight, kept in their arsenal.
 _Avoid_: skill, loot, card
 
+**Arsenal**:
+All the moves the player has kept, shown between fights.
+_Avoid_: inventory, collection, bestiary
+
+**Streak**:
+The run of consecutive days with at least one won fight.
+_Avoid_: chain, combo
+
 **Mastered move**:
 A move used again in a later fight without a hint.
 _Avoid_: level up
