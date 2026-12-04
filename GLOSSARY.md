@@ -32,8 +32,12 @@ _Avoid_: idea, progress
 A swing that carried a step: it drains the opponent's health. A small deduction is a jab; the key observation is a critical.
 _Avoid_: attack, point
 
+**Sidestep**:
+A swing that carried only thinking aloud, with no new step and nothing wrong: the opponent steps aside, unscathed, without a word against the player.
+_Avoid_: dodge, miss
+
 **Parry**:
-A swing that carried no step: the opponent is unscathed and mocks the player. No explanation is given.
+A swing that carried a wrong idea: the opponent blocks it, unscathed, and taunts the player. The flaw is not explained.
 _Avoid_: miss, fail
 
 **Health**:
@@ -45,15 +49,15 @@ One sentence of help on the next level of Vivek's chain (framework, concept, tac
 _Avoid_: help, clue
 
 **Finisher**:
-The hit that brings the opponent's health to zero. The fight is won; the opponent dies and drops the scroll.
+The hit that brings the opponent's health to zero. The fight is won; the opponent dies and evaporates into the elixir.
 _Avoid_: win, AC kill
 
-**Scroll**:
-The solution code a defeated opponent drops, in the player's ledger style, for him to paste into Codeforces.
-_Avoid_: loot, answer, solution
+**Elixir**:
+What a defeated opponent evaporates into: a vial holding the solution code in the player's ledger style, for him to paste into Codeforces.
+_Avoid_: scroll, loot, answer
 
 **Ceremony**:
-The celebration when Codeforces judges the pasted scroll Accepted. A bonus: the fight was already won.
+The celebration when Codeforces judges the pasted elixir code Accepted. A bonus: the fight was already won.
 _Avoid_: finisher, victory
 
 **Knockout**:
