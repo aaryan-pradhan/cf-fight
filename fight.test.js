@@ -31,3 +31,11 @@ test('a sidestep or a parry deals nothing', () => {
   assert.equal(reply(start, 'side 4 | Go on.').foe, 100);
   assert.equal(reply(start, 'parry 4 | Ha! Try again.').foe, 100);
 });
+
+test('a crit leaves the bar standing while steps are left', () => {
+  assert.equal(reply(start, 'crit 1 | Close.').foe, 50);
+});
+
+test('the finisher lands when steps left reaches zero', () => {
+  assert.equal(reply(reply(start, 'hit 2 | And?'), 'hit 0 | No...').foe, 0);
+});
