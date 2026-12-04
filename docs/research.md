@@ -201,3 +201,17 @@ Sound and effects, any stack:
 - Art: LuizMelo Martial Hero 1 and 2, CC0 (idle, run, jump, two attacks,
   take hit, death; no block). Oak Woods background forbids redistribution,
   so not in a public repo.
+
+## 9. Voice and mobs
+
+- `/voice` persists across sessions: `{"voice": {"enabled": true}}` in user
+  settings, so `claude` starts with voice on. Hold mode (default) records
+  while Space is held, detected from key-repeat; `/voice tap` toggles.
+  Keybinding `voice:pushToTalk`, context Chat. No hook fires on recording
+  start or stop; a submitted dictation is a normal prompt.
+  https://code.claude.com/docs/en/voice-dictation
+- The page sees the Space key before xterm.js forwards it, so the game can
+  start a swing on keydown.
+- Free CC0 LuizMelo mobs: Martial Hero 2, Fantasy Warrior, Hero Knight,
+  Medieval Warrior Pack (a buyer reports missing animations; check).
+  Dark Knight and Ghost Warrior are CC0 but $8. None has block or taunt.
