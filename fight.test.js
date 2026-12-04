@@ -22,3 +22,12 @@ test('a fight starts with both bars full', () => {
 test('a hit takes hp left over steps left + 1', () => {
   assert.equal(reply(start, 'hit 3 | And then?').foe, 75);
 });
+
+test('a crit hits three times as hard', () => {
+  assert.equal(reply(start, 'crit 5 | Oh?').foe, 50);
+});
+
+test('a sidestep or a parry deals nothing', () => {
+  assert.equal(reply(start, 'side 4 | Go on.').foe, 100);
+  assert.equal(reply(start, 'parry 4 | Ha! Try again.').foe, 100);
+});

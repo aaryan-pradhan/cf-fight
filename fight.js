@@ -7,6 +7,7 @@ export function fight(state, event) {
   if (!m) return state;
   const [, tag, steps, mobLine] = m;
   const s = Number(steps);
-  const foe = tag === 'hit' ? state.foe * s / (s + 1) : state.foe;
+  const shares = { hit: 1, crit: 3 }[tag] ?? 0; // a share is hp left / (steps left + 1)
+  const foe = state.foe * (s + 1 - shares) / (s + 1);
   return { ...state, foe, reply: { tag, steps: s, mobLine } };
 }
