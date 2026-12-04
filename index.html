@@ -36,30 +36,30 @@ addEventListener('resize', () => fit.fit());
 
 // Arena: plain shapes until the art lands.
 const FLOOR = 240, HOME = 180;
-let s, player, mob, say, hanging;
+let scene, player, mob, say, hanging;
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3',
   scene: { create() {
-    s = this;
-    s.add.rectangle(320, 350, 640, 100, 0xcba86f);
-    player = s.add.rectangle(HOME, FLOOR, 50, 120, 0x222222);
-    mob = s.add.rectangle(460, FLOOR, 60, 120, 0xfa5c5c);
-    say = s.add.text(460, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
+    scene = this;
+    scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
+    player = scene.add.rectangle(HOME, FLOOR, 50, 120, 0x222222);
+    mob = scene.add.rectangle(460, FLOOR, 60, 120, 0xfa5c5c);
+    say = scene.add.text(460, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
       align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
   } },
 });
 
-const tween = (targets, props) => s.tweens.add({ targets, ...props });
+const tween = (targets, props) => scene.tweens.add({ targets, ...props });
 const home = () => tween(player, { x: HOME, y: FLOOR, angle: 0, duration: 250, delay: 250 });
 
 // Freeze-frame: stop every tween for a beat, then carry on.
 function freeze(ms, then) {
-  s.tweens.pauseAll();
-  setTimeout(() => { s.tweens.resumeAll(); then(); }, ms);
+  scene.tweens.pauseAll();
+  setTimeout(() => { scene.tweens.resumeAll(); then(); }, ms);
 }
 
 function windup() {
-  s.tweens.killTweensOf(player);
+  scene.tweens.killTweensOf(player);
   tween(player, { x: HOME - 40, angle: -15, duration: 300 });
 }
 
@@ -69,16 +69,16 @@ function hang() {
 
 function react({ tag, mobLine }) {
   hanging?.remove();
-  s.tweens.killTweensOf(player);
+  scene.tweens.killTweensOf(player);
   say.setText(mobLine).setColor(tag === 'parry' ? '#fa5c5c' : '#222');
   const lunge = (x, onComplete) => tween(player, { x, y: FLOOR, angle: 20, duration: 90, ease: 'Quad.easeIn', onComplete });
 
   if (tag === 'hit' || tag === 'crit') lunge(400, () => {
     const crit = tag === 'crit';
-    const slash = s.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
+    const slash = scene.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
       .lineBetween(mob.x - 50, mob.y - 70, mob.x + 50, mob.y + 70);
-    s.cameras.main.flash(120, 255, 255, 255);
-    s.cameras.main.shake(crit ? 400 : 200, crit ? 0.03 : 0.012);
+    scene.cameras.main.flash(120, 255, 255, 255);
+    scene.cameras.main.shake(crit ? 400 : 200, crit ? 0.03 : 0.012);
     mob.setFillStyle(0xffffff);
     freeze(crit ? 220 : 110, () => {
       mob.setFillStyle(0xfa5c5c);
@@ -92,7 +92,7 @@ function react({ tag, mobLine }) {
     lunge(400, home);
   }
   else if (tag === 'parry') lunge(390, () => {
-    s.cameras.main.shake(100, 0.006);
+    scene.cameras.main.shake(100, 0.006);
     tween(player, { x: HOME - 60, angle: -25, duration: 200, ease: 'Back.easeOut', onComplete: home });
     tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 200 }); // taunt hop
   });
