@@ -225,3 +225,9 @@ Sound and effects, any stack:
     Leaf Ranger, Crystal Mauler. Include a `defend` animation.
   - Not redistributable: aamatniekss Fantasy Knight, clembod Bringer of
     Death, LuizMelo Knight Pack; xzany packs are a grey area.
+  - nastanliev (Goblins, Skeletons, Ninja, Samurai; free): edits of
+    LuizMelo's Monsters Creatures Fantasy and Martial Hero. No licence on
+    the pages; CC0 is claimed only in the uploader's comments, and a
+    commenter disputes it.
+- Credit both LuizMelo and chierit in the repo, though only chierit's
+  CC-BY requires it.
