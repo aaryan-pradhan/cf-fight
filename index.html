@@ -159,8 +159,9 @@ rematch.onclick = () => {
 // Swing: Claude's voice records while Space is held (detected from key
 // repeat), so the swing winds up on the first repeat and hangs on release.
 let winding = false;
+// A knocked-out player cannot swing.
 addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.repeat && !winding) { winding = true; windup(); }
+  if (e.code === 'Space' && e.repeat && !winding && state.health > 0) { winding = true; windup(); }
 }, true);
 addEventListener('keyup', (e) => {
   if (e.code === 'Space' && winding) { winding = false; hang(); }
