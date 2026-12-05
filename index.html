@@ -29,6 +29,10 @@
   #elixir a { color: #222; } #elixir pre { background: #fff8ee; border: 1px solid #cba86f; padding: 6px 8px; }
   #elixir button { font: bold 16px Lato, sans-serif; padding: 4px 16px; color: #eee3d3; background: #222;
     border: 2px solid #cba86f; cursor: pointer; }
+  #camp { position: fixed; inset: 0; z-index: 1; overflow-y: auto; padding: 48px; background: #eee3d3; color: #222; text-align: center; }
+  #arsenal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; list-style: none; }
+  #arsenal li { padding: 2px 10px; border: 2px solid #cba86f; }
+  #arsenal .mastered { background: #222; color: #eee3d3; box-shadow: 0 0 10px #cba86f; }
   #term { flex: 1; min-width: 0; background: #000; padding: 8px; border-left: 4px solid #cba86f; } /* else xterm's px width stops it shrinking */
 </style>
 <script src="/phaser.js"></script>
@@ -42,6 +46,7 @@
 <div id="bars"><div class="bar" id="health"><i></i></div><div class="bar" id="foe"></div></div>
 <div id="arena"><button id="rematch" hidden>Rematch</button></div><ol id="hints"></ol><div id="statement"></div><div id="elixir" hidden></div></div>
 <div id="term"></div>
+<div id="camp"><h1>cf-fight</h1><p><b id="kills">0</b> kills · <b id="streak">0</b>-day streak</p><h2>Arsenal</h2><ul id="arsenal"></ul><p id="go">Enter: fight</p></div>
 <script type="module">
 import { fight, start } from '/fight.js';
 import { HERO, draw } from '/roster.js';
@@ -165,13 +170,29 @@ function showElixir({ code, move, link, failed }) {
     route.length ? el('ol', {}, ...route.map((w) => el('li', { textContent: w }))) : '',
     failed ? el('pre', { textContent: `The examples failed:\n${failed}` }) : '',
     copy, el('pre', { textContent: code }),
-    el('p', { textContent: 'Enter: next mob' }));
+    el('p', { textContent: 'Enter: the Arsenal, then the next mob' }));
   elixir.hidden = false;
 }
+
+// Start screen: the Arsenal (mastered moves glow), kills and Streak. Enter
+// draws a mob; its statement arriving starts the fight. After a win, Enter
+// on the end card reloads here: a fresh page and a fresh Claude.
+const camp = document.getElementById('camp');
+fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
+  document.getElementById('kills').textContent = kills;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('arsenal').replaceChildren(...Object.entries(moves)
+    .map(([move, mastered]) => el('li', { textContent: move, className: mastered ? 'mastered' : '' })));
+});
+let drawing = false;
 addEventListener('keydown', (e) => {
-  if (elixir.hidden || e.key !== 'Enter') return;
+  if (e.key !== 'Enter' || (camp.hidden && elixir.hidden)) return;
   e.preventDefault(); e.stopPropagation(); // not into the terminal
-  fetch('/next', { method: 'POST' }).then(() => location.reload());
+  if (!elixir.hidden) return location.reload();
+  if (drawing) return;
+  drawing = true;
+  document.getElementById('go').textContent = 'Drawing a mob…';
+  fetch('/next', { method: 'POST' });
 }, true);
 
 function react(f) {
@@ -269,7 +290,7 @@ function show(s) {
 let state = start;
 bars(state);
 const events = new EventSource('/events');
-events.addEventListener('statement', (e) => show(JSON.parse(e.data)));
+events.addEventListener('statement', (e) => { camp.hidden = true; show(JSON.parse(e.data)); });
 events.addEventListener('elixir', (e) => showElixir(JSON.parse(e.data)));
 events.addEventListener('reply', (e) => {
   const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });

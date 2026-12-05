@@ -137,6 +137,5 @@ server.listen(0, '127.0.0.1', () => {
   host = `127.0.0.1:${server.address().port}`;
   origin = `http://${host}`;
   console.log(`cf-fight on ${origin}`);
-  brave(origin);
-  next();
+  brave(origin); // the start screen: Enter draws the first mob
 });
