@@ -194,13 +194,14 @@ function showElixir({ code, move, link, failed }) {
     el('p', { className: 'tools' }, copy, 'then submit it on',
       el('a', { href: link, target: '_blank', textContent: `Codeforces ${link.split('/problem/')[1].replace('/', '')}` })),
     el('pre', { textContent: code }),
-    el('p', {}, ...enter('the Arsenal, then the next mob')));
+    el('p', {}, ...enter('next mob')));
   elixir.hidden = false;
 }
 
 // Start screen: the Arsenal (mastered moves in gold), kills and Streak. Enter
 // draws a mob; its statement arriving starts the fight. After a win, Enter
-// on the end card reloads here: a fresh page and a fresh Claude.
+// on the end card reloads here (a fresh page and a fresh Claude) and draws
+// the next mob at once: the Arsenal shows while its statement loads.
 const camp = document.getElementById('camp');
 fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
   document.getElementById('kills').textContent = kills;
@@ -215,12 +216,16 @@ let drawing = false;
 addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || (camp.hidden && elixir.hidden)) return;
   e.preventDefault(); e.stopPropagation(); // not into the terminal
-  if (!elixir.hidden) return location.reload();
+  if (!elixir.hidden) return (sessionStorage.next = 1), location.reload();
+  drawMob();
+}, true);
+function drawMob() {
   if (drawing) return;
   drawing = true;
   document.getElementById('go').textContent = 'Drawing a mob…';
   fetch('/next', { method: 'POST' });
-}, true);
+}
+if (sessionStorage.next) { delete sessionStorage.next; drawMob(); }
 
 function react(f) {
   const { tag, mobLine } = f.reply;
