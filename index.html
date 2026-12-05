@@ -15,7 +15,7 @@
   .piece { overflow: hidden; padding: 1px 4px; border-left: 2px dashed #cba86f; font-size: 11px; line-height: 1.3;
     color: #222; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   #arena { position: relative; display: flex; justify-content: center; padding: 8px; }
-  #retry { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 8px 24px;
+  #rematch { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 8px 24px;
     font: bold 24px Lato, sans-serif; color: #eee3d3; background: #222; border: 2px solid #cba86f; cursor: pointer; }
   #hints { margin: 0 8px 8px; padding: 4px 16px 4px 36px; background: #eee3d3; border: 2px solid #cba86f; color: #222; }
   #hints:empty { display: none; }
@@ -35,7 +35,7 @@
 <body>
 <div id="left">
 <div id="bars"><div class="bar" id="health"><i></i></div><div class="bar" id="foe"></div></div>
-<div id="arena"><button id="retry" hidden>Retry</button></div><ol id="hints"></ol><div id="statement"></div></div>
+<div id="arena"><button id="rematch" hidden>Rematch</button></div><ol id="hints"></ol><div id="statement"></div></div>
 <div id="term"></div>
 <script type="module">
 import { fight, start } from '/fight.js';
@@ -56,7 +56,7 @@ term.onResize(({ cols, rows }) => send({ cols, rows }));
 addEventListener('resize', () => fit.fit());
 
 // Arena: plain shapes until the art lands.
-const FLOOR = 240, HOME = 180;
+const FLOOR = 240, HOME = 180, MOB = 460;
 let scene, player, mob, say, hanging;
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3',
@@ -64,8 +64,8 @@ new Phaser.Game({
     scene = this;
     scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
     player = scene.add.rectangle(HOME, FLOOR, 50, 120, 0x222222);
-    mob = scene.add.rectangle(460, FLOOR, 60, 120, 0xfa5c5c);
-    say = scene.add.text(460, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
+    mob = scene.add.rectangle(MOB, FLOOR, 60, 120, 0xfa5c5c);
+    say = scene.add.text(MOB, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
       align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
   } },
 });
@@ -89,7 +89,7 @@ function hang() {
 }
 
 // Bars: the opponent's drains from the right; each broken piece keeps the player's words.
-// Paid hints are listed under the arena, and stay through a retry.
+// Paid hints are listed under the arena, and stay through a rematch.
 function bars({ health, foe, pieces, hints }) {
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
   document.querySelector('#health i').style = `width: ${health}%`;
@@ -131,26 +131,26 @@ function react(f) {
     tween(player, { x: HOME - 60, angle: -25, duration: 200, ease: 'Back.easeOut', onComplete: home });
     tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 200 }); // taunt hop
   });
-  else if (tag === 'quit') { // knockout: the mob beats him to zero, then only retry is left
+  else if (tag === 'quit') { // knockout: the mob beats him to zero, then only a rematch is left
     home();
     tween(mob, { x: HOME + 60, duration: 110, yoyo: true, repeat: 3, delay: 600,
       onYoyo: () => scene.cameras.main.shake(80, 0.012),
       onComplete: () => {
         bars(f);
-        tween(player, { angle: -90, y: FLOOR + 35, duration: 300, onComplete: () => (retry.hidden = false) });
+        tween(player, { angle: -90, y: FLOOR + 35, duration: 300, onComplete: () => (rematch.hidden = false) });
       } });
   }
   else { bars(f); home(); } // a hint drains health
 }
 
-// Retry: the same mob at once, both bars full; the answer is never shown.
-const retry = document.getElementById('retry');
-retry.onclick = () => {
-  state = fight(state, { type: 'retry' });
-  retry.hidden = true;
+// Rematch: the same mob at once, both bars full; the answer is never shown.
+const rematch = document.getElementById('rematch');
+rematch.onclick = () => {
+  state = fight(state, { type: 'rematch' });
+  rematch.hidden = true;
   scene.tweens.killTweensOf([player, mob]);
   player.setPosition(HOME, FLOOR).setAngle(0);
-  mob.setPosition(460, FLOOR).setAlpha(1);
+  mob.setPosition(MOB, FLOOR).setAlpha(1);
   say.setText('');
   bars(state);
   term.focus();
