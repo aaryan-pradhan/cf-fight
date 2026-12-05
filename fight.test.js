@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fight, start } from './fight.js';
 
 test('a hit reply line reaches the fight with its mob line', () => {
-  const f = fight({}, { type: 'reply', line: "hit 3 | So what's x then?" });
+  const f = fight(start, { type: 'reply', line: "hit 3 | So what's x then?" });
   assert.deepEqual(f.reply, { tag: 'hit', steps: 3, mobLine: "So what's x then?" });
 });
 
@@ -55,4 +55,9 @@ test('a framework hint costs 15 health, a concept 25, a tactic 35', () => {
   assert.equal(reply(start, 'hint1 6 | What does each edge add?').health, 85);
   assert.equal(reply(start, 'hint2 6 | At most one odd count.').health, 75);
   assert.equal(reply(start, 'hint3 6 | Parity as a bitmask.').health, 65);
+});
+
+test('hints alone never empty health', () => {
+  const f = ['hint1', 'hint2', 'hint3', 'hint3', 'hint2', 'hint1'].reduce((s, tag) => reply(s, `${tag} 6 | Hm.`), start);
+  assert.equal(f.health, 25);
 });
