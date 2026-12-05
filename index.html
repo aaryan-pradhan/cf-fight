@@ -241,8 +241,9 @@ fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
 document.getElementById('go').replaceChildren(...enter('fight'));
 let drawing = false;
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || (camp.hidden && elixir.hidden)) return;
+  if (e.key !== 'Enter' || (camp.hidden && elixir.hidden && rematch.hidden)) return;
   e.preventDefault(); e.stopPropagation(); // not into the terminal
+  if (!rematch.hidden) return rematch.click();
   if (!elixir.hidden) return (sessionStorage.next = 1), location.reload();
   drawMob();
 }, true);
@@ -309,6 +310,7 @@ function react(f) {
 
 // Rematch: the same mob at once, both bars full; the answer is never shown.
 const rematch = document.getElementById('rematch');
+rematch.replaceChildren(...enter('rematch'));
 rematch.onclick = () => {
   state = fight(state, { type: 'rematch' });
   rematch.hidden = true;

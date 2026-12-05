@@ -28,9 +28,9 @@ async function statement() {
   const text = (el) => {
     if (!el) return '';
     el.querySelector('.section-title')?.remove();
-    const parts = [...el.querySelectorAll('p:not(li p), li')];
+    const parts = [...el.querySelectorAll('p:not(li p), li, pre')];
     if (!parts.length) return maths(el.textContent.trim()); // older statements: bare text
-    return parts.map((e) => (e.tagName === 'LI' ? '- ' : '') + maths(e.textContent.trim())).join('\n\n');
+    return parts.map((e) => (e.tagName === 'PRE' ? pre(e) : (e.tagName === 'LI' ? '- ' : '') + maths(e.textContent.trim()))).join('\n\n');
   };
   const pre = (el) => {
     el.querySelectorAll('br').forEach((b) => b.replaceWith('\n'));

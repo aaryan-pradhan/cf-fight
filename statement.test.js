@@ -25,3 +25,9 @@ test('a superscript outside maths keeps its meaning', async () => {
   const s = await statementOf(page('Up to 10<sup>9</sup> queries.'));
   assert.equal(s.sections[0].text, 'Up to 10^{9} queries.');
 });
+
+test('a code block in the legend stays, line by line', async () => {
+  const s = await statementOf('<div class="header"><div class="title">F. Progress Monitoring</div></div>'
+    + '<div><p>What is the output of the following pseudocode?</p><pre class="verbatim">used[1 ... n] = {0, ..., 0};<br>procedure dfs(v):</pre><p>Find the trees.</p></div>');
+  assert.equal(s.sections[0].text, 'What is the output of the following pseudocode?\n\nused[1 ... n] = {0, ..., 0};\nprocedure dfs(v):\n\nFind the trees.');
+});

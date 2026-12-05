@@ -6,7 +6,7 @@ import { fight, start } from '../../fight.js';
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 const reply = (JSON.parse(input).last_assistant_message ?? '').trim();
-const line = reply.split('\n').pop();
+let line = reply.split('\n').pop();
 const post = (url, body) => fetch(`http://127.0.0.1:${process.env.CF_FIGHT_PORT}${url}`, { method: 'POST', body })
   .then((r) => r.text()).catch(() => ''); // game closed: the fight just goes on in the terminal
 const block = (reason) => console.log(JSON.stringify({ decision: 'block', reason }));
@@ -17,6 +17,10 @@ if (elixir) {
   const failed = await post('/elixir', JSON.stringify({ ...elixir, code, any: Boolean(elixir.any) }));
   if (failed) block(`The examples failed. Fix the code, then send the code block and the elixir line again.\n\n${failed}`);
 } else {
+  // Claude sometimes puts his words on a line of their own: join them back on.
+  const words = line.match(/^his words:\s*(.*)$/i)?.[1];
+  const tagged = words && reply.split('\n').findLast((l) => /^\w+ \d+ \|/.test(l));
+  if (tagged) line = `${tagged.trim()} | ${words}`;
   await post('/reply', line);
   // The bar empties on this line whatever it held before, so the rules decide from the line alone.
   if (fight(start, { type: 'reply', line }).foe === 0) block('Finisher! Brew the elixir: the Elixir section of the referee skill.');
