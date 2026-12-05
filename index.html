@@ -207,8 +207,7 @@ function react(f) {
     act(mob, 'parry');
     burst();
     scene.cameras.main.shake(100, 0.006);
-    act(player, 'hit');
-    tween(player, { x: HOME - 60, duration: 200, ease: 'Back.easeOut', onComplete: home });
+    tween(player, { x: HOME - 60, duration: 200, delay: 250, ease: 'Back.easeOut', onStart: () => act(player, 'hit'), onComplete: home });
     tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 500 }); // taunt hop
   });
   else if (tag === 'quit') { // knockout: the mob beats him to zero, then only a rematch is left
