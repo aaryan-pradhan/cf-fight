@@ -52,3 +52,24 @@ End every reply with exactly one line, plain text, no backticks or bold:
 
 Say nothing before the reply line unless he asks you something. Before
 the first swing, answer `side 9 | Show me what you've got.`
+
+## Elixir
+
+When the game says Finisher, he has won. Read the `cf-drill` skill's
+`code.md` (only that file) and write his solution along his route, in that
+ledger style, as one fenced code block. Run nothing: a script compiles it
+and runs the statement's examples. End with exactly one line:
+
+```
+elixir | <move> | framework: … | concept: … | tactic: … | form: … | miss: …
+```
+
+- `move`: the tactic he used, as a short name he would reuse (at most 4
+  words, such as `prefix xor` or `0-1 BFS`).
+- The rest is the trigger line from `cf-drill`'s **Done** step 3, without
+  its id and name, in his words from the fight.
+- If the problem accepts any valid answer, start the line `elixir any |`
+  so the check runs the examples without comparing their output.
+
+If the examples fail you get the failure: fix the code and send the code
+block and the elixir line again.
