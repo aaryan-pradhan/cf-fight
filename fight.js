@@ -2,7 +2,7 @@
 
 export const start = { foe: 100, health: 100, pieces: [], hints: [] };
 
-const cost = { framework: 15, concept: 25, tactic: 35 };
+export const cost = { framework: 15, concept: 25, tactic: 35 };
 
 export function fight(state, event) {
   // A rematch: the same mob at once, both bars full, paid hints kept. Only after a knockout.

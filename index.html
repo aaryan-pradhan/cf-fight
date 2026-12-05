@@ -68,7 +68,7 @@
 <div id="term"></div>
 <div id="camp"><div class="hero"></div><div><h1>cf-fight</h1><p id="tally"><b id="kills">0</b> <span id="noun">kills</span> · <b id="streak">0</b>-day streak</p><h2>Arsenal</h2><ul id="arsenal"></ul><p id="go">Enter: fight</p></div></div>
 <script type="module">
-import { fight, start } from '/fight.js';
+import { cost, fight, start } from '/fight.js';
 import { HERO, draw } from '/roster.js';
 
 // "Enter" as a keycap, then the text.
@@ -140,7 +140,7 @@ const flash = (on) => on ? mob.setTint(0xffffff).setTintMode(Phaser.TintModes.FI
 // Sounds: jsfxr, no music. Tune one at https://sfxr.me/#<code>. Each is
 // rendered on first play (after a key press, so the browser lets it sound)
 // and scaled to one peak: jsfxr's samples can run past 1 and would clip.
-const codes = {
+const sfx = {
   whoosh: '7BMLFQyz33ng6L2UvELmX3eDccGCCAjzbwwiXzZqEUGN244nUtYH7VZLdcT4MPXD2T152RBRQiPsPvxCLTMCuC1yoXZuWkQAFwdU2VDsES8oWDyMsYCeRm4uD',
   slash: '7BMHBGL5rZbdtp89LmCEALkzkhki9oZCbSRQFA67zVh46CNysGiChwwFn7JJajPyU6CpyzFxtMY13eUvLfV9PWmtp3ZfQkgdGbLRBJKjVgBcNPf5vSZL52a7y',
   hit: '7BMHBGQSJ3xbdyhVvZsYuvqP17DvawNmdHKfW7aJpLLTg9h6qHfMJiJtiN4rzcCqubLooeKTfrhFyuGujJaJ9d5u59ZUCeS8TFREdLXGeWo1gNM4YZ9ZGrn1M',
@@ -154,7 +154,7 @@ const codes = {
 const sounds = {};
 function play(name) {
   if (!sounds[name]) {
-    const wave = jsfxr.sfxr.toWave(codes[name]);
+    const wave = jsfxr.sfxr.toWave(sfx[name]);
     sounds[name] = wave.getAudio().setVolume(0.5 / wave.buffer.reduce((m, x) => Math.max(m, Math.abs(x)), 0));
   }
   sounds[name].play();
@@ -265,7 +265,7 @@ function react(f) {
   if (tag === 'hit' || tag === 'crit') lunge(380, tag === 'crit' ? 'crit' : 'attack', () => {
     const crit = tag === 'crit';
     play('slash');
-    play(tag);
+    play(crit ? 'crit' : 'hit');
     const slash = scene.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
       .lineBetween(mob.x - 50, mob.y - TALL, mob.x + 50, mob.y);
     scene.cameras.main.flash(120, 255, 255, 255);
@@ -304,7 +304,7 @@ function react(f) {
         act(player, 'death').once('animationcomplete', () => (rematch.hidden = false));
       } });
   }
-  else { bars(f); home(); play('chime'); } // a hint drains health
+  else { bars(f); home(); if (tag in cost) play('chime'); } // a hint drains health
 }
 
 // Rematch: the same mob at once, both bars full; the answer is never shown.
