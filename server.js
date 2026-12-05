@@ -69,6 +69,7 @@ const server = http.createServer((req, res) => {
   // a pass goes to the ledger. Either way the fight is won: progress counts it,
 // the statement is spent and the page opens the elixir.
   if (req.method === 'POST' && req.url === '/elixir') return body(req, (s) => {
+    if (!statement) return res.end(); // no fight on: a late or repeated elixir must not commit or count again
     let e;
     try { e = JSON.parse(s); } catch { return res.writeHead(400).end(); }
     const failed = check(e.code ?? '', statement?.examples ?? [], e.any);
