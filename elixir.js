@@ -30,6 +30,8 @@ export function check(code, examples, anyAnswer = false) {
   }
 }
 
+const push = () => execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+
 // The win commit: <Problem_Name>.cpp and its trigger line, then push.
 export function toLedger(problem, code, trigger) {
   const file = `${fileName(problem.name)}.cpp`;
@@ -37,18 +39,19 @@ export function toLedger(problem, code, trigger) {
   fs.appendFileSync(path.join(LEDGER, 'triggers.md'), `${id(problem)} ${problem.name} | ${trigger}\n`);
   execFileSync('git', ['-C', LEDGER, 'add', file, 'triggers.md']);
   execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add ${problem.name}`]);
-  execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+  push();
 }
 
-// The retrospective's crux on the end of the problem's latest trigger line, once.
+// The retrospective's crux on the end of the problem's latest trigger line.
 export function withCrux(log, head, crux) {
   const lines = log.split('\n');
   const i = lines.findLastIndex((l) => l.startsWith(head));
-  if (i < 0 || lines[i].includes(' | crux: ')) return log;
+  if (i < 0) return log;
   lines[i] += ` | crux: ${crux}`;
   return lines.join('\n');
 }
 
+// Only for a fight whose trigger line went in: the server keeps that.
 export function cruxToLedger(problem, crux) {
   const file = path.join(LEDGER, 'triggers.md');
   const log = fs.readFileSync(file, 'utf8');
@@ -56,5 +59,5 @@ export function cruxToLedger(problem, crux) {
   if (next === log) return;
   fs.writeFileSync(file, next);
   execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add the crux of ${problem.name}`, 'triggers.md']);
-  execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+  push();
 }

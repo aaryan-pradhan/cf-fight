@@ -34,7 +34,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const pages = new Set(); // open /events streams
 const key = randomUUID(); // the userscript's pass: only the served page carries it
 let host, origin, statement, untold; // untold: Claude has not had the statement yet
-let problem, fails = 0, hinted; // the served problem; failed example checks of its elixir; a hint taken
+let problem, fails = 0, hinted, ledgered; // the served problem; failed example checks of its elixir; a hint taken; its trigger line went in, crux still to come
 const PROGRESS = path.join(dir, 'progress.json');
 const progress = () => (fs.existsSync(PROGRESS) ? JSON.parse(fs.readFileSync(PROGRESS, 'utf8')) : fresh);
 const today = () => new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
@@ -76,15 +76,15 @@ const server = http.createServer((req, res) => {
     try { e = JSON.parse(s); } catch { return res.writeHead(400).end(); }
     const failed = check(e.code ?? '', statement?.examples ?? [], e.any);
     if (failed && ++fails < 3) return res.end(failed);
-    if (!failed) try { toLedger(problem, e.code, e.trigger); } catch (err) { console.log(`Ledger commit failed: ${err.message}`); }
+    if (!failed) try { toLedger(problem, e.code, e.trigger); ledgered = true; } catch (err) { console.log(`Ledger commit failed: ${err.message}`); }
     fs.writeFileSync(PROGRESS, JSON.stringify(won(progress(), { move: e.move, hinted, day: today() })));
     statement = null;
     push('elixir', { code: e.code, move: e.move, link: link(problem), failed });
     res.end();
   });
-  // The retrospective's crux: onto the trigger line, then Congo on the page.
+  // The retrospective's crux: onto this fight's trigger line once, then Congo on the page.
   if (req.method === 'POST' && req.url === '/crux') return body(req, (crux) => {
-    if (problem) try { cruxToLedger(problem, crux); } catch (err) { console.log(`Ledger crux failed: ${err.message}`); }
+    if (ledgered) try { ledgered = false; cruxToLedger(problem, crux); } catch (err) { console.log(`Ledger crux failed: ${err.message}`); }
     push('crux', crux);
     res.end();
   });
@@ -136,7 +136,7 @@ new WebSocketServer({ server, verifyClient: ({ req }) => trusted(req) && req.hea
 async function next() {
   statement = problem = null;
   fails = 0;
-  hinted = false;
+  hinted = ledgered = false;
   problem = await served().catch((e) => console.log(e.message));
   if (!problem) return console.log('No problem served.');
   brave(`${link(problem)}#cf-fight=${server.address().port}:${key}`);

@@ -23,10 +23,9 @@ test('when any valid answer is accepted, only a crash fails', () => {
   assert.equal(check(sum.replace('a+b', 'a*b'), examples, true), '');
 });
 
-test('the crux is added to the problem\'s trigger line, once', () => {
+test('the crux is added to the problem\'s latest trigger line', () => {
   const log = '1A Theatre | framework: a | miss: b\n1151E Number of Components | framework: c | miss: d\n';
   const once = withCrux(log, '1151E Number of Components |', 'AI adds a piece only when AI-1 does not exist');
   assert.equal(once, '1A Theatre | framework: a | miss: b\n1151E Number of Components | framework: c | miss: d | crux: AI adds a piece only when AI-1 does not exist\n');
-  assert.equal(withCrux(once, '1151E Number of Components |', 'again'), once);
   assert.equal(withCrux(log, '2B Missing |', 'x'), log); // the elixir never reached the ledger
 });
