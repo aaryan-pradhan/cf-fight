@@ -63,21 +63,20 @@ addEventListener('resize', () => fit.fit());
 
 // Arena: the hero against this fight's mob, drawn from the roster in one of 18 elements.
 const FLOOR = 300, HOME = 180, MOB = 460, TALL = 140; // feet line; body height on screen
-const { mob: foe, element } = draw();
-const ANIMS = { [HERO.key]: ['idle', 'attack', 'crit', 'hit', 'death'], [foe.key]: ['idle', 'attack', 'hit', 'parry', 'death'] };
+const { mob: mobKind, element } = draw();
 let scene, player, mob, say, sparks, hanging;
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3', pixelArt: true,
   scene: {
     preload() {
-      for (const { key, w, h } of [HERO, foe])
-        for (const a of ANIMS[key]) this.load.spritesheet(`${key}-${a}`, `/assets/${key}/${a}.png`, { frameWidth: w, frameHeight: h });
+      for (const { key, w, h, anims } of [HERO, mobKind])
+        for (const a of anims) this.load.spritesheet(`${key}-${a}`, `/assets/${key}/${a}.png`, { frameWidth: w, frameHeight: h });
     },
     create() {
       scene = this;
       scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
       player = fighter(HERO, HOME, false);
-      mob = fighter(foe, MOB, true).setTint(element.tint);
+      mob = fighter(mobKind, MOB, true).setTint(element.tint);
       say = scene.add.text(MOB, 60, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
         align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
       scene.add.graphics().fillStyle(0xffffff).fillCircle(4, 4, 4).generateTexture('spark', 8, 8).destroy();
@@ -89,8 +88,8 @@ new Phaser.Game({
 
 // A fighter stands with his feet on the floor, his body TALL px high and
 // centred on x: measured from the opaque pixels of his first idle frame.
-function fighter({ key, w, h }, x, flip) {
-  for (const a of ANIMS[key]) scene.anims.create({ key: `${key}-${a}`, frames: scene.anims.generateFrameNumbers(`${key}-${a}`),
+function fighter({ key, w, h, anims }, x, flip) {
+  for (const a of anims) scene.anims.create({ key: `${key}-${a}`, frames: scene.anims.generateFrameNumbers(`${key}-${a}`),
     frameRate: 12, repeat: a === 'idle' ? -1 : 0 });
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
   c.drawImage(scene.textures.get(`${key}-idle`).getSourceImage(), 0, 0, w, h, 0, 0, w, h);

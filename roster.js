@@ -1,13 +1,12 @@
 // The fighters: one sheet per animation in assets/<key>/, frames w x h in a row.
 // Credits: CREDITS.md.
 
-const f = (key, w, h = w) => ({ key, w, h });
+// Mobs: parry is a defend move where the pack has one, else a counter-swing.
+const f = (key, w, h = w) => ({ key, w, h, anims: ['idle', 'attack', 'hit', 'parry', 'death'] });
 
-// The player: idle, attack, crit, hit, death.
-export const HERO = f('martial-hero', 200);
+// The player.
+export const HERO = { key: 'martial-hero', w: 200, h: 200, anims: ['idle', 'attack', 'crit', 'hit', 'death'] };
 
-// Mobs: idle, attack, hit, parry, death. Parry is a defend move where the
-// pack has one, else a counter-swing.
 export const MOBS = [
   f('martial-hero-2', 200), f('martial-hero-3', 126), f('fantasy-warrior', 162),
   f('hero-knight', 180), f('hero-knight-2', 140), f('evil-wizard', 150),
@@ -21,7 +20,7 @@ export const MOBS = [
 ];
 
 // Elements: a tint on the mob, and the colour, fall (gravity; below 0 rises)
-// and speed of its attack sparks. Type colours only, no borrowed names.
+// and speed of its attack sparks. Colours only, no borrowed names.
 const e = (name, tint, spark, fall, speed) => ({ name, tint, spark, fall, speed });
 export const ELEMENTS = [
   e('plain', 0xe8e0d0, 0xffffff, 0, 150), e('fire', 0xff9a6a, 0xff5a1f, -300, 200),
@@ -36,5 +35,5 @@ export const ELEMENTS = [
 ];
 
 // Each fight: a random mob in a random element.
-const any = (list, random) => list[Math.floor(random() * list.length)];
-export const draw = (random = Math.random) => ({ mob: any(MOBS, random), element: any(ELEMENTS, random) });
+const pick = (list, random) => list[Math.floor(random() * list.length)];
+export const draw = (random = Math.random) => ({ mob: pick(MOBS, random), element: pick(ELEMENTS, random) });

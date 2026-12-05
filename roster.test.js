@@ -10,17 +10,14 @@ const size = (file) => {
 };
 
 test('every fighter has each sheet, sliced into whole frames', () => {
-  const sheets = [
-    ...MOBS.map((mob) => [mob, ['idle', 'attack', 'hit', 'parry', 'death']]),
-    [HERO, ['idle', 'attack', 'crit', 'hit', 'death']],
-  ];
-  for (const [{ key, w, h }, anims] of sheets) {
+  for (const { key, w, h, anims } of [HERO, ...MOBS]) {
     for (const anim of anims) {
       const [width, height] = size(`assets/${key}/${anim}.png`);
       assert.equal(height, h, `${key}/${anim} height`);
       assert.equal(width % w, 0, `${key}/${anim} width`);
     }
   }
+  assert.ok(MOBS.every((mob) => mob.anims.join() === 'idle,attack,hit,parry,death'));
 });
 
 test('each fight draws a mob and one of 18 elements', () => {
