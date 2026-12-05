@@ -25,6 +25,8 @@ const files = {
   '/xterm.css': 'node_modules/@xterm/xterm/css/xterm.css',
   '/addon-fit.js': 'node_modules/@xterm/addon-fit/lib/addon-fit.js',
   '/katex.js': 'node_modules/katex/dist/katex.min.js',
+  '/riffwave.js': 'node_modules/jsfxr/riffwave.js',
+  '/sfxr.js': 'node_modules/jsfxr/sfxr.js',
   '/auto-render.js': 'node_modules/katex/dist/contrib/auto-render.min.js',
   '/cf-fight.user.js': 'cf-fight.user.js',
 };
