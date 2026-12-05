@@ -13,7 +13,7 @@ const post = (url, body) => fetch(`http://127.0.0.1:${process.env.CF_FIGHT_PORT}
 const block = (reason) => console.log(JSON.stringify({ decision: 'block', reason }));
 
 const elixir = line.match(/^elixir(?<any> any)? \| (?<move>.*?) \| (?<trigger>framework: .*)$/)?.groups;
-const crux = line.match(/^crux \| (.*)$/)?.[1];
+const crux = line.match(/^crux \| (.+)$/)?.[1];
 if (crux) await post('/crux', crux); // the retrospective reached Congo
 else if (elixir) {
   const code = reply.match(/```\w*\n([\s\S]*?)```/)?.[1];
