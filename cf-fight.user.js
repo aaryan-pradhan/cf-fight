@@ -18,6 +18,11 @@ async function statement() {
   const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
   const st = doc.querySelector('.problem-statement');
   if (!st) return; // a Cloudflare check: the script runs again on the real page
+  // Older statements write maths as HTML (t<sub>s</sub>, 10<sup>12</sup>) that
+  // textContent flattens to "ts", "1012": rewrite it as $...$ TeX, innermost first.
+  [...st.querySelectorAll('.tex-span sup, .tex-span sub')].reverse()
+    .forEach((e) => e.replaceWith(`${e.tagName === 'SUP' ? '^' : '_'}{${e.textContent}}`));
+  st.querySelectorAll('.tex-span').forEach((e) => e.replaceWith(`$${e.textContent}$`));
   const maths = (s) => s.replaceAll('$$$', '$');
   const text = (el) => {
     if (!el) return '';
