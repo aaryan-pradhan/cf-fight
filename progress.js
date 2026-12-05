@@ -11,7 +11,7 @@ export function won(p, { move, hinted, day }) {
   const gap = p.last ? days(p.last, day) : Infinity;
   return {
     kills: p.kills + 1,
-    moves: { ...p.moves, [move]: p.moves[move] || (move in p.moves && !hinted) },
+    moves: move ? { ...p.moves, [move]: p.moves[move] || (move in p.moves && !hinted) } : p.moves,
     streak: gap === 0 ? p.streak : gap === 1 ? p.streak + 1 : 1,
     last: day,
   };

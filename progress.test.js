@@ -48,3 +48,7 @@ test('the Streak shown today holds through yesterday\'s win and is 0 after a mis
   assert.equal(streak(p, '2026-12-04'), 0);
   assert.equal(streak(fresh, '2026-12-04'), 0);
 });
+
+test('a win without a named move keeps no move', () => {
+  assert.deepEqual(won(fresh, { move: '', hinted: false, day: '2026-12-05' }).moves, {});
+});
