@@ -67,7 +67,7 @@ const server = http.createServer((req, res) => {
   });
   // The Stop hook's elixir: a failed check goes back to Claude, at most twice;
   // a pass goes to the ledger. Either way the fight is won: progress counts it,
-// the statement is spent and the page opens the elixir.
+  // the statement is spent and the page opens the elixir.
   if (req.method === 'POST' && req.url === '/elixir') return body(req, (s) => {
     if (!statement) return res.end(); // no fight on: a late or repeated elixir must not commit or count again
     let e;
@@ -99,7 +99,7 @@ const server = http.createServer((req, res) => {
   }
   // A sheet: the regex keeps it inside assets/.
   const sheet = /^\/assets\/[a-z0-9-]+\/[a-z]+\.png$/.test(req.url) && fs.existsSync(path.join(dir, req.url)) && req.url.slice(1);
-  const file = files[req.url.split('?')[0]] ?? sheet; // a page may carry a query, like ?variant=
+  const file = files[req.url] ?? sheet;
   if (!file) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': types[path.extname(file)] });
   fs.createReadStream(path.join(dir, file)).pipe(res);
