@@ -5,9 +5,14 @@
 <title>cf-fight</title>
 <link rel="stylesheet" href="/xterm.css">
 <style>
-  body { margin: 0; height: 100vh; display: flex; background: #b7a07d; font-family: Lato, sans-serif; }
+  body { margin: 0; height: 100vh; display: flex; background: #b7a07d; font-family: "Iowan Old Style", Palatino, serif; }
+  h1, h2, b { font-weight: 600; }
+  ::selection { background: #cba86f; color: #222; }
+  kbd { font: inherit; padding: 0 6px; border: 1px solid #cba86f; border-bottom-width: 3px; border-radius: 4px; background: #fff8ee; }
   #left { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 656px; } /* the 640px arena + padding */
-  #bars { display: flex; gap: 8px; width: 640px; margin: 8px auto 0; }
+  #bars { position: relative; display: flex; gap: 8px; width: 640px; margin: 28px auto 0; }
+  .barname { position: absolute; top: -20px; font-size: 12px; color: #222; }
+  #mobname { right: 0; }
   .bar { display: flex; height: 32px; overflow: hidden; border: 2px solid #cba86f; background: #eee3d3; }
   .bar > * { flex: none; box-sizing: border-box; }
   #health { width: 160px; } #health i { background: #222; transition: width 0.6s; }
@@ -16,65 +21,37 @@
     color: #222; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   #arena { position: relative; display: flex; justify-content: center; padding: 8px; }
   #rematch { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 8px 24px;
-    font: bold 24px Lato, sans-serif; color: #eee3d3; background: #222; border: 2px solid #cba86f; cursor: pointer; }
+    font: 600 24px "Iowan Old Style", Palatino, serif; color: #eee3d3; background: #222; border: 2px solid #cba86f; cursor: pointer; }
   #hints { margin: 0 8px 8px; padding: 4px 16px 4px 36px; background: #eee3d3; border: 2px solid #cba86f; color: #222; }
   #hints:empty { display: none; }
-  #statement { flex: 1; overflow-y: auto; margin: 0 8px 8px; padding: 4px 16px; background: #eee3d3;
-    border: 2px solid #cba86f; color: #222; line-height: 1.5; }
+  #statement, #elixir { flex: 1; overflow-y: auto; margin: 0 8px 8px; padding: 4px 16px; background: #eee3d3;
+    border: 2px solid #cba86f; color: #222; line-height: 1.5; scrollbar-color: #cba86f transparent; }
   #statement p { white-space: pre-wrap; }
-  #statement pre { background: #fff8ee; border: 1px solid #cba86f; padding: 6px 8px; }
+  #statement pre, #elixir pre { background: #fff8ee; border: 1px solid #cba86f; padding: 6px 8px; }
   #statement .limits, #statement .label { font-size: 0.85em; }
-  #elixir { position: absolute; inset: 8px; overflow-y: auto; padding: 4px 16px; background: #eee3d3;
-    border: 2px solid #cba86f; color: #222; line-height: 1.5; }
-  #elixir a { color: #222; } #elixir pre { background: #fff8ee; border: 1px solid #cba86f; padding: 6px 8px; }
-  #elixir button { font: bold 16px Lato, sans-serif; padding: 4px 16px; color: #eee3d3; background: #222;
-    border: 2px solid #cba86f; cursor: pointer; }
-  #camp { position: fixed; inset: 0; z-index: 1; overflow-y: auto; padding: 48px; background: #eee3d3; color: #222; text-align: center; }
-  #arsenal { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; list-style: none; }
-  #arsenal li { padding: 2px 10px; border: 2px solid #cba86f; }
-  #arsenal .mastered { background: #222; color: #eee3d3; box-shadow: 0 0 10px #cba86f; }
-  #term { flex: 1; min-width: 0; background: #000; padding: 8px; border-left: 4px solid #cba86f; } /* else xterm's px width stops it shrinking */
-  kbd { font: inherit; }
-  .barname, #camp .hero { display: none; }
-
-  /* ui-polish variants (throwaway): a = before; each later letter adds one pass on top. */
-  /* b distill: nothing in CSS. */
-  /* c layout */
-  .layout #bars { position: relative; margin-top: 28px; }
-  .layout .barname { display: block; position: absolute; top: -20px; font-size: 12px; color: #222; }
-  .layout #mobname { right: 0; }
-  .layout #camp h1 { margin: 0 0 8px; }
-  .layout #tally { margin: 0 0 40px; font-size: 24px; }
-  .layout #camp h2 { margin: 0 0 12px; font-size: 16px; }
-  .layout #arsenal { margin: 0 0 40px; }
-  .layout #arsenal .empty { border: 0; color: #5a4a32; }
-  .layout #elixir { position: static; flex: 1; margin: 0 8px 8px; }
-  .layout #left:has(#elixir:not([hidden])) #statement { display: none; }
-  .layout #elixir h2 { margin: 12px 0 4px; font-size: 28px; }
-  .layout #elixir .tools { display: flex; align-items: center; gap: 8px; }
-  /* d unslop */
-  body.unslop, .unslop #rematch, .unslop #elixir button { font-family: "Iowan Old Style", Palatino, serif; }
-  .unslop #rematch, .unslop #elixir button { font-weight: 600; }
-  .unslop h1, .unslop h2, .unslop b { font-weight: 600; }
-  .unslop #camp:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 48px; text-align: left; }
-  .unslop #camp .hero { display: block; flex: none; width: 400px; height: 248px; border-bottom: 48px solid #cba86f;
-    background: url(/assets/martial-hero/idle.png) 0 0 / 3200px 400px no-repeat; image-rendering: pixelated; }
-  .unslop #arsenal { justify-content: flex-start; }
-  .unslop #arsenal .mastered { box-shadow: none; background: #cba86f; color: #222; border-color: #222; }
-  .unslop kbd { padding: 0 6px; border: 1px solid #cba86f; border-bottom-width: 3px; border-radius: 4px; background: #fff8ee; }
-  .unslop ::selection { background: #cba86f; color: #222; }
-  .unslop #camp, .unslop #statement, .unslop #elixir { scrollbar-color: #cba86f transparent; }
-  /* e motion */
-  .motion #camp { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1); }
-  .motion #camp.leaving { opacity: 0; }
-  .motion #elixir:not([hidden]) { animation: rise 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+  #left:has(#elixir:not([hidden])) #statement { display: none; } /* the end card takes the statement's place, under the vial */
+  #elixir:not([hidden]) { animation: rise 300ms cubic-bezier(0.23, 1, 0.32, 1); }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes fade { from { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .motion #elixir:not([hidden]) { animation-name: fade; } }
-  /* the variant switcher: dev chrome, not part of the design */
-  #variants { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 9; display: flex; gap: 8px;
-    align-items: center; padding: 4px 12px; background: #fff; color: #000; border-radius: 999px; box-shadow: 0 2px 8px #0006; font: 13px system-ui; }
-  #variants button { border: 0; background: none; cursor: pointer; font: inherit; }
+  @media (prefers-reduced-motion: reduce) { #elixir:not([hidden]) { animation-name: fade; } }
+  #elixir h2 { margin: 12px 0 4px; font-size: 28px; }
+  #elixir a { color: #222; }
+  #elixir .tools { display: flex; align-items: center; gap: 8px; }
+  #elixir button { font: 600 16px "Iowan Old Style", Palatino, serif; padding: 4px 16px; color: #eee3d3; background: #222;
+    border: 2px solid #cba86f; cursor: pointer; }
+  #camp { position: fixed; inset: 0; z-index: 1; overflow-y: auto; padding: 48px; background: #eee3d3; color: #222;
+    scrollbar-color: #cba86f transparent; }
+  #camp:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 48px; }
+  #camp .hero { flex: none; width: 400px; height: 248px; border-bottom: 48px solid #cba86f; /* cropped at the feet */
+    background: url(/assets/martial-hero/idle.png) 0 0 / 3200px 400px no-repeat; image-rendering: pixelated; }
+  #camp h1 { margin: 0 0 8px; }
+  #tally { margin: 0 0 40px; font-size: 24px; }
+  #camp h2 { margin: 0 0 12px; font-size: 16px; }
+  #arsenal { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; padding: 0; list-style: none; }
+  #arsenal li { padding: 2px 10px; border: 2px solid #cba86f; }
+  #arsenal .mastered { background: #cba86f; border-color: #222; }
+  #arsenal .empty { padding: 0; border: 0; color: #5a4a32; }
+  #term { flex: 1; min-width: 0; background: #000; padding: 8px; border-left: 4px solid #cba86f; } /* else xterm's px width stops it shrinking */
 </style>
 <script src="/phaser.js"></script>
 <script src="/xterm.js"></script>
@@ -88,28 +65,12 @@
 <div id="arena"><button id="rematch" hidden>Rematch</button></div><ol id="hints"></ol><div id="statement"></div><div id="elixir" hidden></div></div>
 <div id="term"></div>
 <div id="camp"><div class="hero"></div><div><h1>cf-fight</h1><p id="tally"><b id="kills">0</b> kills · <b id="streak">0</b>-day streak</p><h2>Arsenal</h2><ul id="arsenal"></ul><p id="go">Enter: fight</p></div></div>
-<div id="variants"><button id="prev">&larr;</button><span id="vname"></span><button id="nextv">&rarr;</button></div>
 <script type="module">
 import { fight, start } from '/fight.js';
 import { HERO, draw } from '/roster.js';
 
-// ui-polish variants (throwaway): ?variant=a is the page before; b distill,
-// c layout, d unslop, e motion, each on top of the last. Arrows switch.
-const LETTERS = 'abcde', PASSES = ['distill', 'layout', 'unslop', 'motion'];
-const vi = Math.max(LETTERS.indexOf(new URLSearchParams(location.search).get('variant')), 0);
-const on = (pass) => PASSES.indexOf(pass) < vi;
-document.body.classList.add(...PASSES.slice(0, vi));
-document.getElementById('vname').textContent = `${LETTERS[vi].toUpperCase()} (${['before', ...PASSES][vi]})`;
-const switchTo = (d) => { location.search = `?variant=${LETTERS[(vi + d + 5) % 5]}`; };
-document.getElementById('prev').onclick = () => switchTo(-1);
-document.getElementById('nextv').onclick = () => switchTo(1);
-addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea, [contenteditable]')) return;
-  if (e.key === 'ArrowLeft') switchTo(-1);
-  if (e.key === 'ArrowRight') switchTo(1);
-});
-// "Enter: text", or a keycap from unslop on.
-const enter = (text) => on('unslop') ? [el('kbd', { textContent: 'Enter' }), ` ${text}`] : [`Enter: ${text}`];
+// "Enter" as a keycap, then the text.
+const enter = (text) => [el('kbd', { textContent: 'Enter' }), ` ${text}`];
 
 // Terminal: the player's real claude, over the server's WebSocket.
 const term = new Terminal({ fontSize: 14 });
@@ -143,7 +104,7 @@ new Phaser.Game({
       scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
       player = fighter(HERO, HOME, false);
       mob = fighter(mobKind, MOB, true).setTint(element.tint);
-      say = scene.add.text(MOB, 60, '', { fontFamily: on('unslop') ? '"Iowan Old Style", Palatino, serif' : 'Lato, sans-serif', fontSize: 20, color: '#222',
+      say = scene.add.text(MOB, 60, '', { fontFamily: '"Iowan Old Style", Palatino, serif', fontSize: 20, color: '#222',
         align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
       scene.add.graphics().fillStyle(0xffffff).fillCircle(4, 4, 4).generateTexture('spark', 8, 8).destroy();
       sparks = scene.add.particles(0, 0, 'spark', { tint: element.spark, speed: { min: element.speed / 2, max: element.speed },
@@ -225,25 +186,19 @@ const elixir = document.getElementById('elixir');
 function showElixir({ code, move, link, failed }) {
   const copy = el('button', { textContent: 'Copy', onclick: () => navigator.clipboard.writeText(code).then(() => (copy.textContent = 'Copied')) });
   const route = state.pieces.map(({ words }) => words).filter(Boolean);
-  const why = on('distill') ? failed.replace(/\S*\/a\.cpp:/g, 'line ') : failed; // no temp-folder paths
-  const steps = route.length ? el('ol', {}, ...route.map((w) => el('li', { textContent: w }))) : '';
-  const fail = failed ? el('pre', { textContent: `The examples failed:\n${why}` }) : '';
-  const next = el('p', {}, ...enter('the Arsenal, then the next mob'));
-  elixir.replaceChildren(...on('layout') ? [
+  elixir.replaceChildren(
     el('h2', { textContent: `${state.health}% yours` }),
     move ? el('p', { textContent: `Move: ${move}` }) : '',
-    steps, fail,
-    el('p', { className: 'tools' }, copy, 'then submit it on', el('a', { href: link, target: '_blank', textContent: `Codeforces ${link.split('/problem/')[1].replace('/', '')}` })),
-    el('pre', { textContent: code }), next,
-  ] : [
-    el('h2', {}, el('a', { href: link, target: '_blank', textContent: link })),
-    el('p', {}, el('b', { textContent: `${state.health}% yours` }), move ? ` · move: ${move}` : ''),
-    steps, fail, copy, el('pre', { textContent: code }), next,
-  ]);
+    route.length ? el('ol', {}, ...route.map((w) => el('li', { textContent: w }))) : '',
+    failed ? el('pre', { textContent: `The examples failed:\n${failed.replace(/\S*\/a\.cpp:/g, 'line ')}` }) : '', // no temp-folder paths
+    el('p', { className: 'tools' }, copy, 'then submit it on',
+      el('a', { href: link, target: '_blank', textContent: `Codeforces ${link.split('/problem/')[1].replace('/', '')}` })),
+    el('pre', { textContent: code }),
+    el('p', {}, ...enter('the Arsenal, then the next mob')));
   elixir.hidden = false;
 }
 
-// Start screen: the Arsenal (mastered moves glow), kills and Streak. Enter
+// Start screen: the Arsenal (mastered moves in gold), kills and Streak. Enter
 // draws a mob; its statement arriving starts the fight. After a win, Enter
 // on the end card reloads here: a fresh page and a fresh Claude.
 const camp = document.getElementById('camp');
@@ -251,7 +206,7 @@ fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
   document.getElementById('kills').textContent = kills;
   document.getElementById('streak').textContent = streak;
   const kept = Object.entries(moves).map(([move, mastered]) => el('li', { textContent: move, className: mastered ? 'mastered' : '' }));
-  if (!kept.length && on('layout')) kept.push(el('li', { className: 'empty', textContent: 'No moves yet. Win a fight to keep its tactic here.' }));
+  if (!kept.length) kept.push(el('li', { className: 'empty', textContent: 'No moves yet. Win a fight to keep its tactic here.' }));
   document.getElementById('arsenal').replaceChildren(...kept);
 });
 document.getElementById('go').replaceChildren(...enter('fight'));
@@ -362,8 +317,7 @@ let state = start;
 bars(state);
 const events = new EventSource('/events');
 events.addEventListener('statement', (e) => {
-  if (on('motion') && !camp.hidden) { camp.classList.add('leaving'); setTimeout(() => (camp.hidden = true), 200); }
-  else camp.hidden = true;
+  camp.hidden = true;
   show(JSON.parse(e.data));
 });
 events.addEventListener('elixir', (e) => showElixir(JSON.parse(e.data)));
