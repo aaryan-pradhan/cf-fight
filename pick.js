@@ -6,10 +6,10 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const HANDLE = '12IQpts';
-const LEDGER = path.join(os.homedir(), 'Documents/workspace/meow-meow-123/cf');
+export const LEDGER = path.join(os.homedir(), 'Documents/workspace/meow-meow-123/cf');
 
 const id = (p) => `${p.contestId}${p.index}`;
-const fileName = (name) => name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+export const fileName = (name) => name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 // ponytail: fight count = trigger lines, so a fight counts once it is won.
 export function pick({ rating, problems, solved, ledger, triggers, random = Math.random }) {
