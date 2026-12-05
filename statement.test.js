@@ -20,3 +20,8 @@ test('new statements turn $$$ maths into $ maths', async () => {
   const s = await statementOf(page('At most $$$10^{12}$$$.'));
   assert.equal(s.sections[0].text, 'At most $10^{12}$.');
 });
+
+test('a superscript outside maths keeps its meaning', async () => {
+  const s = await statementOf(page('Up to 10<sup>9</sup> queries.'));
+  assert.equal(s.sections[0].text, 'Up to 10^{9} queries.');
+});
