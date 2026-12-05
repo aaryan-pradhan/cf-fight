@@ -64,7 +64,7 @@
 <div id="bars"><span class="barname">You</span><span class="barname" id="mobname"></span><div class="bar" id="health"><i></i></div><div class="bar" id="foe"></div></div>
 <div id="arena"><button id="rematch" hidden>Rematch</button></div><ol id="hints"></ol><div id="statement"></div><div id="elixir" hidden></div></div>
 <div id="term"></div>
-<div id="camp"><div class="hero"></div><div><h1>cf-fight</h1><p id="tally"><b id="kills">0</b> kills · <b id="streak">0</b>-day streak</p><h2>Arsenal</h2><ul id="arsenal"></ul><p id="go">Enter: fight</p></div></div>
+<div id="camp"><div class="hero"></div><div><h1>cf-fight</h1><p id="tally"><b id="kills">0</b> <span id="noun">kills</span> · <b id="streak">0</b>-day streak</p><h2>Arsenal</h2><ul id="arsenal"></ul><p id="go">Enter: fight</p></div></div>
 <script type="module">
 import { fight, start } from '/fight.js';
 import { HERO, draw } from '/roster.js';
@@ -204,6 +204,7 @@ function showElixir({ code, move, link, failed }) {
 const camp = document.getElementById('camp');
 fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
   document.getElementById('kills').textContent = kills;
+  document.getElementById('noun').textContent = kills === 1 ? 'kill' : 'kills';
   document.getElementById('streak').textContent = streak;
   const kept = Object.entries(moves).map(([move, mastered]) => el('li', { textContent: move, className: mastered ? 'mastered' : '' }));
   if (!kept.length) kept.push(el('li', { className: 'empty', textContent: 'No moves yet. Win a fight to keep its tactic here.' }));
