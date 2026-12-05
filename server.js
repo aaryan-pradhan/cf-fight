@@ -99,7 +99,7 @@ const server = http.createServer((req, res) => {
   }
   // A sheet: the regex keeps it inside assets/.
   const sheet = /^\/assets\/[a-z0-9-]+\/[a-z]+\.png$/.test(req.url) && fs.existsSync(path.join(dir, req.url)) && req.url.slice(1);
-  const file = files[req.url] ?? sheet;
+  const file = files[req.url.split('?')[0]] ?? sheet; // a page may carry a query, like ?variant=
   if (!file) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': types[path.extname(file)] });
   fs.createReadStream(path.join(dir, file)).pipe(res);
