@@ -91,9 +91,10 @@ server.listen(0, '127.0.0.1', async () => {
   host = `127.0.0.1:${port}`;
   origin = `http://${host}`;
   console.log(`cf-fight on ${origin}`);
-  execFile('open', [origin]);
+  const brave = (url) => execFile('open', ['-a', 'Brave Browser', url]); // the one browser, with the userscript
+  brave(origin);
   const p = await served().catch((e) => console.log(e.message));
   if (!p) return console.log('No problem served.');
   // The userscript reads this page, posts the statement here and closes the tab.
-  execFile('open', ['-a', 'Google Chrome', `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}#cf-fight=${port}:${key}`]);
+  brave(`https://codeforces.com/problemset/problem/${p.contestId}/${p.index}#cf-fight=${port}:${key}`);
 });
