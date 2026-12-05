@@ -61,3 +61,12 @@ test('hints alone never empty health', () => {
   const f = ['hint1', 'hint2', 'hint3', 'hint3', 'hint2', 'hint1'].reduce((s, tag) => reply(s, `${tag} 6 | Hm.`), start);
   assert.equal(f.health, 25);
 });
+
+test('quitting, or asking for the form, knocks the player out', () => {
+  assert.equal(reply(reply(start, 'hint1 6 | Hm.'), 'quit 6 | Quitting so soon?').health, 0);
+});
+
+test('a knocked-out player\'s swings land nothing', () => {
+  const out = reply(start, 'quit 6 | Quitting so soon?');
+  assert.equal(reply(out, 'hit 5 | And?'), out);
+});
