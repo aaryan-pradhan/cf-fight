@@ -1,5 +1,6 @@
 // The elixir (ADR 0002): check Claude's code on the statement's examples,
-// then write it and the trigger line to the ledger in one pushed commit.
+// then write it and the trigger line to the ledger in one pushed commit;
+// the retrospective's crux follows in a second.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,5 +37,24 @@ export function toLedger(problem, code, trigger) {
   fs.appendFileSync(path.join(LEDGER, 'triggers.md'), `${id(problem)} ${problem.name} | ${trigger}\n`);
   execFileSync('git', ['-C', LEDGER, 'add', file, 'triggers.md']);
   execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add ${problem.name}`]);
+  execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+}
+
+// The retrospective's crux on the end of the problem's latest trigger line, once.
+export function withCrux(log, head, crux) {
+  const lines = log.split('\n');
+  const i = lines.findLastIndex((l) => l.startsWith(head));
+  if (i < 0 || lines[i].includes(' | crux: ')) return log;
+  lines[i] += ` | crux: ${crux}`;
+  return lines.join('\n');
+}
+
+export function cruxToLedger(problem, crux) {
+  const file = path.join(LEDGER, 'triggers.md');
+  const log = fs.readFileSync(file, 'utf8');
+  const next = withCrux(log, `${id(problem)} ${problem.name} |`, crux);
+  if (next === log) return;
+  fs.writeFileSync(file, next);
+  execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add the crux of ${problem.name}`, 'triggers.md']);
   execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
 }
