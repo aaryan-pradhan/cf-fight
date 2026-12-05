@@ -5,6 +5,7 @@ export const start = { foe: 100, health: 100, pieces: [], hints: [] };
 const cost = { hint1: 15, hint2: 25, hint3: 35 };
 
 export function fight(state, event) {
+  if (event.type === 'retry') return { ...start, hints: state.hints }; // the same mob at once
   if (state.health === 0) return state; // knocked out: only a retry moves the fight on
   const m = event.line.match(/^(\w+) (\d+) \| (.*?)(?: \| (.*))?$/);
   if (!m) return state;

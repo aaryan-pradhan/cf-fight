@@ -70,3 +70,13 @@ test('a knocked-out player\'s swings land nothing', () => {
   const out = reply(start, 'quit 6 | Quitting so soon?');
   assert.equal(reply(out, 'hit 5 | And?'), out);
 });
+
+test('a retry brings both bars back full and keeps paid hints free', () => {
+  const out = reply(reply(reply(start, 'hit 3 | And? | sort it'), 'hint1 6 | Each edge?'), 'quit 6 | Quitting so soon?');
+  const again = fight(out, { type: 'retry' });
+  assert.equal(again.foe, 100);
+  assert.equal(again.health, 100);
+  assert.deepEqual(again.pieces, []);
+  assert.deepEqual(again.hints, [{ tag: 'hint1', text: 'Each edge?' }]);
+  assert.equal(reply(again, 'hint1 6 | Each edge?').health, 100);
+});
