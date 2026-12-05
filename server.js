@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import pty from 'node-pty';
 import { WebSocketServer } from 'ws';
 import { served } from './pick.js';
-import { check, toLedger } from './elixir.js';
+import { check, toLedger, cruxToLedger } from './elixir.js';
 import { fight, start } from './fight.js';
 import { fresh, won, streak } from './progress.js';
 
@@ -80,6 +80,12 @@ const server = http.createServer((req, res) => {
     fs.writeFileSync(PROGRESS, JSON.stringify(won(progress(), { move: e.move, hinted, day: today() })));
     statement = null;
     push('elixir', { code: e.code, move: e.move, link: link(problem), failed });
+    res.end();
+  });
+  // The retrospective's crux: onto the trigger line, then Congo on the page.
+  if (req.method === 'POST' && req.url === '/crux') return body(req, (crux) => {
+    if (problem) try { cruxToLedger(problem, crux); } catch (err) { console.log(`Ledger crux failed: ${err.message}`); }
+    push('crux', crux);
     res.end();
   });
   if (req.method === 'POST' && req.url === '/next') return next(), res.end();
