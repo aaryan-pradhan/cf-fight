@@ -22,3 +22,11 @@ joined into one row per animation.
 
 - Fire Knight, Wind Hashashin, Metal Bladekeeper, Ground Monk, Water
   Priestess, Leaf Ranger, Crystal Mauler
+
+## Sounds: jsfxr, public domain
+
+Every sound (slash, hit, crit, whoosh, clang, taunt laugh, hint chime,
+death, elixir uncork) is made with jsfxr by Eric Fredricksen and Chris
+McCormick, https://sfxr.me, released under the Unlicense (public domain).
+The sounds are its parameter codes in `index.html`, rendered in the browser;
+no sound files are shipped. There is no music.

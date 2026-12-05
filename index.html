@@ -58,6 +58,8 @@
 <script src="/addon-fit.js"></script>
 <script src="/katex.js"></script>
 <script src="/auto-render.js"></script>
+<script src="/riffwave.js"></script>
+<script src="/sfxr.js"></script>
 </head>
 <body>
 <div id="left">
@@ -135,6 +137,29 @@ const act = (s, anim) => s.play(`${s.name}-${anim}`);
 const burst = () => sparks.explode(30, mob.x - 30, mob.y - TALL / 2);
 const flash = (on) => on ? mob.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL) : mob.setTint(element.tint).setTintMode(Phaser.TintModes.MULTIPLY);
 
+// Sounds: jsfxr, no music. Tune one at https://sfxr.me/#<code>. Each is
+// rendered on first play (after a key press, so the browser lets it sound)
+// and scaled to one peak: jsfxr's samples can run past 1 and would clip.
+const codes = {
+  whoosh: '7BMLFQyz33ng6L2UvELmX3eDccGCCAjzbwwiXzZqEUGN244nUtYH7VZLdcT4MPXD2T152RBRQiPsPvxCLTMCuC1yoXZuWkQAFwdU2VDsES8oWDyMsYCeRm4uD',
+  slash: '7BMHBGL5rZbdtp89LmCEALkzkhki9oZCbSRQFA67zVh46CNysGiChwwFn7JJajPyU6CpyzFxtMY13eUvLfV9PWmtp3ZfQkgdGbLRBJKjVgBcNPf5vSZL52a7y',
+  hit: '7BMHBGQSJ3xbdyhVvZsYuvqP17DvawNmdHKfW7aJpLLTg9h6qHfMJiJtiN4rzcCqubLooeKTfrhFyuGujJaJ9d5u59ZUCeS8TFREdLXGeWo1gNM4YZ9ZGrn1M',
+  crit: '7BMHBG9qJwv6L6FA5KhJP9H7yT2PJYPsnf4qc4tL12E2oo2iMp5r8S7HCzV5JkYrPKhvKGwPKc1aqoxXPeUEp3PKo7MrAqKERNBtxSRtftQQ5hTsNYPn5Xwdq',
+  clang: '11111mqnbe9MAq2YMCZFYaZCRPiSgXuW6mS8kUyy6gGw6TfkqBc6tK8Td3i6f4GwJDnipANB2zC4aXkQeVViLbHXZrwbHLC4HPynBJXfFALyDKcD9tkGMhy',
+  laugh: '111118JWVRMC5GhGVzj4KzqW6UcaHXyVorNBsQS9Hu4m2yJ3CPT1gLGZGm5K1Kn7678Zwn8gdWWhvp27mHr1AxmcAomSqVweQroXqBusvXBoSoYF1rshfKaF',
+  chime: '57uBnWgpsMuKK1uu9ooPrm56wYbB6cvhzRrZYn1gcbLENDm7xffbNLN8dRQnJUbY5JWk1c2urbnrTXq3HaFytBuYCPVTxrej97DJVZD3iUaKKa9KWnwHVckyD',
+  death: '34T6PkuZgh5KamNXFEVRSorw1zu11hUuWALom5N7BhTxAujGxiErqYjf6di7jUTV95SYzH5bvhUMvDBshFhFkNNnJoK5ZUVsWNHrJ418thWEgKNvhrZiceuMH',
+  uncork: '57uBnWSzi74McMA2KXSL7ucD4uPbkgUJ6aEKi5Sfb3cx5afXWQftp3EaRj8GxcvmAwxBwzvTXzjBtyBhgcvLpfFea9Wz5Gnr62H6ms6zCvqKLK6n6PwdXeFno',
+};
+const sounds = {};
+function play(name) {
+  if (!sounds[name]) {
+    const wave = jsfxr.sfxr.toWave(codes[name]);
+    sounds[name] = wave.getAudio().setVolume(0.5 / wave.buffer.reduce((m, x) => Math.max(m, Math.abs(x)), 0));
+  }
+  sounds[name].play();
+}
+
 const tween = (targets, props) => scene.tweens.add({ targets, ...props });
 function el(tag, props, ...kids) {
   const e = Object.assign(document.createElement(tag), props);
@@ -170,6 +195,7 @@ function bars({ health, foe, pieces, hints }) {
 // Finisher: the mob evaporates into an elixir, which bubbles while Claude brews it.
 function evaporate() {
   act(mob, 'death');
+  play('death');
   tween(mob, { alpha: 0, y: FLOOR - 80, scaleX: mob.scaleX * 1.6, duration: 900, delay: 600 });
   const vial = scene.add.container(MOB, FLOOR - 70, [
     scene.add.rectangle(0, 0, 36, 50, element.spark).setStrokeStyle(3, 0x222222),
@@ -196,6 +222,7 @@ function showElixir({ code, move, link, failed }) {
     el('pre', { textContent: code }),
     el('p', {}, ...enter('next mob')));
   elixir.hidden = false;
+  play('uncork');
 }
 
 // Start screen: the Arsenal (mastered moves in gold), kills and Streak. Enter
@@ -233,10 +260,12 @@ function react(f) {
   scene.tweens.killTweensOf(player);
   const taunt = tag === 'parry' || tag === 'quit';
   say.setText(tag === 'quit' ? 'Quitting so soon?' : mobLine).setColor(taunt ? '#fa5c5c' : '#222');
-  const lunge = (x, anim, onComplete) => (act(player, anim), tween(player, { x, y: FLOOR, duration: 90, ease: 'Quad.easeIn', onComplete }));
+  const lunge = (x, anim, onComplete) => (act(player, anim), play('whoosh'), tween(player, { x, y: FLOOR, duration: 90, ease: 'Quad.easeIn', onComplete }));
 
   if (tag === 'hit' || tag === 'crit') lunge(380, tag === 'crit' ? 'crit' : 'attack', () => {
     const crit = tag === 'crit';
+    play('slash');
+    play(tag);
     const slash = scene.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
       .lineBetween(mob.x - 50, mob.y - TALL, mob.x + 50, mob.y);
     scene.cameras.main.flash(120, 255, 255, 255);
@@ -258,21 +287,24 @@ function react(f) {
   }
   else if (tag === 'parry') lunge(370, 'attack', () => { // the mob blocks or counters, sparks fly
     act(mob, 'parry');
+    play('clang');
     burst();
     scene.cameras.main.shake(100, 0.006);
     tween(player, { x: HOME - 60, duration: 200, delay: 250, ease: 'Back.easeOut', onStart: () => act(player, 'hit'), onComplete: home });
-    tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 500 }); // taunt hop
+    tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 500, onStart: () => play('laugh') }); // taunt hop
   });
   else if (tag === 'quit') { // knockout: the mob beats him to zero, then only a rematch is left
     home();
+    play('laugh');
     tween(mob, { x: HOME + 100, duration: 160, yoyo: true, repeat: 3, delay: 600,
-      onYoyo: () => { act(mob, 'attack'); burst(); act(player, 'hit'); scene.cameras.main.shake(80, 0.012); },
+      onYoyo: () => { act(mob, 'attack'); play('hit'); burst(); act(player, 'hit'); scene.cameras.main.shake(80, 0.012); },
       onComplete: () => {
         bars(f);
+        play('death');
         act(player, 'death').once('animationcomplete', () => (rematch.hidden = false));
       } });
   }
-  else { bars(f); home(); } // a hint drains health
+  else { bars(f); home(); play('chime'); } // a hint drains health
 }
 
 // Rematch: the same mob at once, both bars full; the answer is never shown.
