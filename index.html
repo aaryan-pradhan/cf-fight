@@ -44,6 +44,7 @@
 <div id="term"></div>
 <script type="module">
 import { fight, start } from '/fight.js';
+import { HERO, draw } from '/roster.js';
 
 // Terminal: the player's real claude, over the server's WebSocket.
 const term = new Terminal({ fontSize: 14 });
@@ -60,20 +61,53 @@ term.onData((input) => send({ input }));
 term.onResize(({ cols, rows }) => send({ cols, rows }));
 addEventListener('resize', () => fit.fit());
 
-// Arena: plain shapes until the art lands.
-const FLOOR = 240, HOME = 180, MOB = 460;
-let scene, player, mob, say, hanging;
+// Arena: the hero against this fight's mob, drawn from the roster in one of 18 elements.
+const FLOOR = 300, HOME = 180, MOB = 460, TALL = 140; // feet line; body height on screen
+const { mob: foe, element } = draw();
+const ANIMS = { [HERO.key]: ['idle', 'attack', 'crit', 'hit', 'death'], [foe.key]: ['idle', 'attack', 'hit', 'parry', 'death'] };
+let scene, player, mob, say, sparks, hanging;
 new Phaser.Game({
-  type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3',
-  scene: { create() {
-    scene = this;
-    scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
-    player = scene.add.rectangle(HOME, FLOOR, 50, 120, 0x222222);
-    mob = scene.add.rectangle(MOB, FLOOR, 60, 120, 0xfa5c5c);
-    say = scene.add.text(MOB, 80, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
-      align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
-  } },
+  type: Phaser.AUTO, parent: 'arena', width: 640, height: 400, backgroundColor: '#eee3d3', pixelArt: true,
+  scene: {
+    preload() {
+      for (const { key, w, h } of [HERO, foe])
+        for (const a of ANIMS[key]) this.load.spritesheet(`${key}-${a}`, `/assets/${key}/${a}.png`, { frameWidth: w, frameHeight: h });
+    },
+    create() {
+      scene = this;
+      scene.add.rectangle(320, 350, 640, 100, 0xcba86f);
+      player = fighter(HERO, HOME, false);
+      mob = fighter(foe, MOB, true).setTint(element.tint);
+      say = scene.add.text(MOB, 60, '', { fontFamily: 'Lato, sans-serif', fontSize: 20, color: '#222',
+        align: 'center', wordWrap: { width: 300 } }).setOrigin(0.5);
+      scene.add.graphics().fillStyle(0xffffff).fillCircle(4, 4, 4).generateTexture('spark', 8, 8).destroy();
+      sparks = scene.add.particles(0, 0, 'spark', { tint: element.spark, speed: { min: element.speed / 2, max: element.speed },
+        angle: { min: 150, max: 210 }, gravityY: element.fall, lifespan: 700, scale: { start: 1.4, end: 0 }, emitting: false });
+    },
+  },
 });
+
+// A fighter stands with his feet on the floor, his body TALL px high and
+// centred on x: measured from the opaque pixels of his first idle frame.
+function fighter({ key, w, h }, x, flip) {
+  for (const a of ANIMS[key]) scene.anims.create({ key: `${key}-${a}`, frames: scene.anims.generateFrameNumbers(`${key}-${a}`),
+    frameRate: 12, repeat: a === 'idle' ? -1 : 0 });
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
+  c.drawImage(scene.textures.get(`${key}-idle`).getSourceImage(), 0, 0, w, h, 0, 0, w, h);
+  const px = c.getImageData(0, 0, w, h).data;
+  let top = h, bottom = 0, left = w, right = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3]) {
+    top = Math.min(top, y); bottom = Math.max(bottom, y); left = Math.min(left, x); right = Math.max(right, x);
+  }
+  const mid = (left + right + 1) / 2 / w; // a flipped frame mirrors inside its own box
+  const s = scene.add.sprite(x, FLOOR, `${key}-idle`).setName(key).setFlipX(flip)
+    .setOrigin(flip ? 1 - mid : mid, (bottom + 1) / h).setScale(TALL / (bottom + 1 - top));
+  s.on('animationcomplete', ({ key: done }) => done.endsWith('-death') || act(s, 'idle'));
+  return s.play(`${key}-idle`);
+}
+const act = (s, anim) => s.play(`${s.name}-${anim}`);
+const burst = () => sparks.explode(30, mob.x - 30, mob.y - TALL / 2);
+const flash = (on) => on ? mob.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL) : mob.setTint(element.tint).setTintMode(Phaser.TintModes.MULTIPLY);
 
 const tween = (targets, props) => scene.tweens.add({ targets, ...props });
 function el(tag, props, ...kids) {
@@ -81,7 +115,7 @@ function el(tag, props, ...kids) {
   e.append(...kids);
   return e;
 }
-const home = () => tween(player, { x: HOME, y: FLOOR, angle: 0, duration: 250, delay: 250 });
+const home = () => tween(player, { x: HOME, y: FLOOR, duration: 250, delay: 250 });
 
 // Freeze-frame: stop every tween for a beat, then carry on.
 function freeze(ms, then) {
@@ -91,7 +125,7 @@ function freeze(ms, then) {
 
 function windup() {
   scene.tweens.killTweensOf(player);
-  tween(player, { x: HOME - 40, angle: -15, duration: 300 });
+  tween(player, { x: HOME - 40, duration: 300 });
 }
 
 function hang() {
@@ -109,14 +143,15 @@ function bars({ health, foe, pieces, hints }) {
 
 // Finisher: the mob evaporates into an elixir, which bubbles while Claude brews it.
 function evaporate() {
-  tween(mob, { alpha: 0, y: FLOOR - 80, scaleX: 1.6, duration: 900 });
-  const vial = scene.add.container(MOB, FLOOR + 40, [
-    scene.add.rectangle(0, 0, 36, 50, 0xfa5c5c).setStrokeStyle(3, 0x222222),
+  act(mob, 'death');
+  tween(mob, { alpha: 0, y: FLOOR - 80, scaleX: mob.scaleX * 1.6, duration: 900, delay: 600 });
+  const vial = scene.add.container(MOB, FLOOR - 70, [
+    scene.add.rectangle(0, 0, 36, 50, element.spark).setStrokeStyle(3, 0x222222),
     scene.add.rectangle(0, -34, 16, 18, 0xeee3d3).setStrokeStyle(3, 0x222222),
     scene.add.rectangle(0, -46, 20, 8, 0x8b5a2b), // cork
   ]).setAlpha(0);
-  tween(vial, { alpha: 1, y: FLOOR, duration: 700, delay: 600,
-    onComplete: () => tween(vial, { y: FLOOR - 10, angle: 6, duration: 400, yoyo: true, repeat: -1 }) });
+  tween(vial, { alpha: 1, y: FLOOR - 30, duration: 700, delay: 1200,
+    onComplete: () => tween(vial, { y: FLOOR - 40, angle: 6, duration: 400, yoyo: true, repeat: -1 }) });
 }
 
 // The elixir: the checked code, Copy, the problem link and the end card.
@@ -146,40 +181,44 @@ function react(f) {
   scene.tweens.killTweensOf(player);
   const taunt = tag === 'parry' || tag === 'quit';
   say.setText(tag === 'quit' ? 'Quitting so soon?' : mobLine).setColor(taunt ? '#fa5c5c' : '#222');
-  const lunge = (x, onComplete) => tween(player, { x, y: FLOOR, angle: 20, duration: 90, ease: 'Quad.easeIn', onComplete });
+  const lunge = (x, anim, onComplete) => (act(player, anim), tween(player, { x, y: FLOOR, duration: 90, ease: 'Quad.easeIn', onComplete }));
 
-  if (tag === 'hit' || tag === 'crit') lunge(400, () => {
+  if (tag === 'hit' || tag === 'crit') lunge(380, tag === 'crit' ? 'crit' : 'attack', () => {
     const crit = tag === 'crit';
     const slash = scene.add.graphics().lineStyle(crit ? 10 : 6, 0x222222)
-      .lineBetween(mob.x - 50, mob.y - 70, mob.x + 50, mob.y + 70);
+      .lineBetween(mob.x - 50, mob.y - TALL, mob.x + 50, mob.y);
     scene.cameras.main.flash(120, 255, 255, 255);
     scene.cameras.main.shake(crit ? 400 : 200, crit ? 0.03 : 0.012);
-    mob.setFillStyle(0xffffff);
+    flash(true);
+    act(mob, 'hit');
     bars(f);
     freeze(crit ? 220 : 110, () => {
-      mob.setFillStyle(0xfa5c5c);
+      flash(false);
       tween(slash, { alpha: 0, duration: 300, onComplete: () => slash.destroy() });
       if (f.foe === 0) evaporate(); // finisher
-      else tween(mob, { x: 500, duration: 120, yoyo: true });
+      else tween(mob, { x: MOB + 40, duration: 120, yoyo: true });
       home();
     });
   });
   else if (tag === 'side') {
-    tween(mob, { x: 560, duration: 120, yoyo: true, hold: 250 });
-    lunge(400, home);
+    tween(mob, { x: MOB + 100, duration: 120, yoyo: true, hold: 250 });
+    lunge(380, 'attack', home);
   }
-  else if (tag === 'parry') lunge(390, () => {
+  else if (tag === 'parry') lunge(370, 'attack', () => { // the mob blocks or counters, sparks fly
+    act(mob, 'parry');
+    burst();
     scene.cameras.main.shake(100, 0.006);
-    tween(player, { x: HOME - 60, angle: -25, duration: 200, ease: 'Back.easeOut', onComplete: home });
-    tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 200 }); // taunt hop
+    act(player, 'hit');
+    tween(player, { x: HOME - 60, duration: 200, ease: 'Back.easeOut', onComplete: home });
+    tween(mob, { y: FLOOR - 20, duration: 120, yoyo: true, repeat: 2, delay: 500 }); // taunt hop
   });
   else if (tag === 'quit') { // knockout: the mob beats him to zero, then only a rematch is left
     home();
-    tween(mob, { x: HOME + 60, duration: 110, yoyo: true, repeat: 3, delay: 600,
-      onYoyo: () => scene.cameras.main.shake(80, 0.012),
+    tween(mob, { x: HOME + 100, duration: 160, yoyo: true, repeat: 3, delay: 600,
+      onYoyo: () => { act(mob, 'attack'); burst(); act(player, 'hit'); scene.cameras.main.shake(80, 0.012); },
       onComplete: () => {
         bars(f);
-        tween(player, { angle: -90, y: FLOOR + 35, duration: 300, onComplete: () => (rematch.hidden = false) });
+        act(player, 'death').once('animationcomplete', () => (rematch.hidden = false));
       } });
   }
   else { bars(f); home(); } // a hint drains health
@@ -191,8 +230,9 @@ rematch.onclick = () => {
   state = fight(state, { type: 'rematch' });
   rematch.hidden = true;
   scene.tweens.killTweensOf([player, mob]);
-  player.setPosition(HOME, FLOOR).setAngle(0);
-  mob.setPosition(MOB, FLOOR).setAlpha(1);
+  act(player, 'idle').setPosition(HOME, FLOOR);
+  act(mob, 'idle').setPosition(MOB, FLOOR).setAlpha(1);
+  flash(false);
   say.setText('');
   bars(state);
   term.focus();
