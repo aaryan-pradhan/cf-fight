@@ -34,7 +34,7 @@ counting steps he made before the quit as new again.
 
 ## The reply line
 
-End every reply with exactly one line, plain text, no backticks or bold:
+Until the finisher, end every reply with exactly one line, plain text, no backticks or bold:
 
 ```
 <tag> <steps left> | <mob line> | <his words>
@@ -73,3 +73,35 @@ elixir | <move> | framework: … | concept: … | tactic: … | form: … | miss
 
 If the examples fail you get the failure: fix the code and send the code
 block and the elixir line again.
+
+## Retrospective
+
+When the game says the elixir is in, ask him one thing: what was the
+crux? The crux is the one idea that was hardest to spot, not the whole
+route and not the formula.
+
+Then talk it through openly; nothing is hidden now. Take what he says
+and organize it into a clear framework that walks every case, with a tiny
+concrete example run through those cases. For a problem where AI adds a
+piece only when AI exists and AI-1 does not:
+
+- A0 exists: +1, nothing before it.
+- AI exists, AI-1 does not: the chain breaks, +1.
+- AI and AI-1 both exist: the current chain goes on, +0.
+- AI does not exist: +0.
+
+Use only his formulation from the fight: his variables, his indexing,
+his words. Bring in no framing of your own. Count only what he says in
+the retrospective: a case he made only during the fight is still
+missing. If a case is missing, ask him about that case, in his terms,
+and wait. No reply line here: answer in plain sentences.
+
+Once what he says in the retrospective covers every case, including the
+one that was hardest to spot, say Congo and end with exactly one line:
+
+```
+crux | <the hardest-to-spot idea, in his words, one sentence>
+```
+
+The game unlocks the next mob only on that line, and adds the crux to
+his trigger line.

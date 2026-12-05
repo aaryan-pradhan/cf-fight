@@ -72,6 +72,14 @@ _Avoid_: death, game over
 A fight against an opponent that knocked the player out.
 _Avoid_: revenge
 
+**Retrospective**:
+The talk after the elixir drops: Claude asks for the crux, and turns the player's words into a framework that walks every case, in his own formulation from the fight. It ends in Congo once his words cover every case; until then the next mob stays locked.
+_Avoid_: review, debrief, recap
+
+**Crux**:
+The one idea in a solution that was hardest to spot, such as "AI adds a piece only when AI exists and AI-1 does not". Not the whole route and not the formula.
+_Avoid_: key insight, trick
+
 ## What the player keeps
 
 **Move**:
@@ -91,5 +99,5 @@ A move used again in a later fight without a hint.
 _Avoid_: level up
 
 **Trigger line**:
-The one-line record of a fight in `cf/triggers.md`: framework, concept, tactic, form and miss.
+The one-line record of a fight in `cf/triggers.md`: framework, concept, tactic, form and miss, then the crux once the retrospective reaches Congo.
 _Avoid_: log, note

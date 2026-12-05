@@ -1,5 +1,6 @@
 // The elixir (ADR 0002): check Claude's code on the statement's examples,
-// then write it and the trigger line to the ledger in one pushed commit.
+// then write it and the trigger line to the ledger in one pushed commit;
+// the retrospective's crux follows in a second.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,6 +30,8 @@ export function check(code, examples, anyAnswer = false) {
   }
 }
 
+const push = () => execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+
 // The win commit: <Problem_Name>.cpp and its trigger line, then push.
 export function toLedger(problem, code, trigger) {
   const file = `${fileName(problem.name)}.cpp`;
@@ -36,5 +39,25 @@ export function toLedger(problem, code, trigger) {
   fs.appendFileSync(path.join(LEDGER, 'triggers.md'), `${id(problem)} ${problem.name} | ${trigger}\n`);
   execFileSync('git', ['-C', LEDGER, 'add', file, 'triggers.md']);
   execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add ${problem.name}`]);
-  execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));
+  push();
+}
+
+// The retrospective's crux on the end of the problem's latest trigger line.
+export function withCrux(log, head, crux) {
+  const lines = log.split('\n');
+  const i = lines.findLastIndex((l) => l.startsWith(head));
+  if (i < 0) return log;
+  lines[i] += ` | crux: ${crux}`;
+  return lines.join('\n');
+}
+
+// Only for a fight whose trigger line went in: the server keeps that.
+export function cruxToLedger(problem, crux) {
+  const file = path.join(LEDGER, 'triggers.md');
+  const log = fs.readFileSync(file, 'utf8');
+  const next = withCrux(log, `${id(problem)} ${problem.name} |`, crux);
+  if (next === log) return;
+  fs.writeFileSync(file, next);
+  execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add the crux of ${problem.name}`, 'triggers.md']);
+  push();
 }

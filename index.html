@@ -220,15 +220,24 @@ function showElixir({ code, move, link, failed }) {
     el('p', { className: 'tools' }, copy, 'then submit it on',
       el('a', { href: link, target: '_blank', textContent: `Codeforces ${link.split('/problem/')[1].replace('/', '')}` })),
     el('pre', { textContent: code }),
-    el('p', {}, ...enter('next mob')));
+    el('div', { id: 'congo' }, 'What was the crux? Tell Claude in the terminal.'));
   elixir.hidden = false;
   play('uncork');
+}
+
+// Retrospective: his crux, in his words, unlocks the next mob.
+let congo = false;
+function showCongo(crux) {
+  if (elixir.hidden) return; // a stray crux line before the elixir unlocks nothing
+  congo = true;
+  document.getElementById('congo').replaceChildren(el('h2', { textContent: 'Congo' }), el('p', { textContent: `Crux: ${crux}` }), ...enter('next mob'));
 }
 
 // Start screen: the Arsenal (mastered moves in gold), kills and Streak. Enter
 // draws a mob; its statement arriving starts the fight. After a win, Enter
 // on the end card reloads here (a fresh page and a fresh Claude) and draws
-// the next mob at once: the Arsenal shows while its statement loads.
+// the next mob at once: the Arsenal shows while its statement loads. The end
+// card's Enter waits for the retrospective's Congo.
 const camp = document.getElementById('camp');
 fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
   document.getElementById('kills').textContent = kills;
@@ -241,7 +250,7 @@ fetch('/progress').then((r) => r.json()).then(({ kills, moves, streak }) => {
 document.getElementById('go').replaceChildren(...enter('fight'));
 let drawing = false;
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || (camp.hidden && elixir.hidden && rematch.hidden)) return;
+  if (e.key !== 'Enter' || (camp.hidden && (elixir.hidden || !congo) && rematch.hidden)) return; // before Congo, Enter is his in the terminal
   e.preventDefault(); e.stopPropagation(); // not into the terminal
   if (!rematch.hidden) return rematch.click();
   if (!elixir.hidden) return (sessionStorage.next = 1), location.reload();
@@ -326,9 +335,9 @@ rematch.onclick = () => {
 // Swing: Claude's voice records while Space is held (detected from key
 // repeat), so the swing winds up on the first repeat and hangs on release.
 let winding = false;
-// A knocked-out player cannot swing.
+// A knocked-out player cannot swing, and nobody swings at a dead mob (the retrospective is talk).
 addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.repeat && !winding && state.health > 0) { winding = true; windup(); }
+  if (e.code === 'Space' && e.repeat && !winding && state.health > 0 && state.foe > 0) { winding = true; windup(); }
 }, true);
 addEventListener('keyup', (e) => {
   if (e.code === 'Space' && winding) { winding = false; hang(); }
@@ -361,6 +370,7 @@ events.addEventListener('statement', (e) => {
   show(JSON.parse(e.data));
 });
 events.addEventListener('elixir', (e) => showElixir(JSON.parse(e.data)));
+events.addEventListener('crux', (e) => showCongo(JSON.parse(e.data)));
 events.addEventListener('reply', (e) => {
   const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });
   if (next !== state) react(state = next);
