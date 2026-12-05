@@ -33,3 +33,8 @@ test('the crux line goes to the game as his crux', async () => {
   const { posts } = await run('Every case is covered.\n\ncrux | AI adds a piece only when AI exists and AI-1 does not');
   assert.deepEqual(posts, [['/crux', 'AI adds a piece only when AI exists and AI-1 does not']]);
 });
+
+test('an elixir that passes the examples opens the retrospective', async () => {
+  const { out } = await run('```cpp\nint main() {}\n```\nelixir | prefix xor | framework: a | concept: b | tactic: c | form: d | miss: e');
+  assert.match(JSON.parse(out).reason, /Retrospective/);
+});

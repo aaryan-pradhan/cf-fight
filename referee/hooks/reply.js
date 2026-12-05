@@ -1,6 +1,7 @@
 // Stop hook: hands the last line of Claude's reply to the game (ADR 0002).
 // A finisher holds the turn open so Claude brews the elixir; the elixir's
-// code goes to the server's example check, and a failure comes back to fix.
+// code goes to the server's example check, and a failure comes back to fix;
+// a pass opens the retrospective, whose crux line goes to the game.
 import { fight, start } from '../../fight.js';
 
 let input = '';
@@ -18,6 +19,7 @@ else if (elixir) {
   const code = reply.match(/```\w*\n([\s\S]*?)```/)?.[1];
   const failed = await post('/elixir', JSON.stringify({ ...elixir, code, any: Boolean(elixir.any) }));
   if (failed) block(`The examples failed. Fix the code, then send the code block and the elixir line again.\n\n${failed}`);
+  else block('The elixir is in. Now the Retrospective section of the referee skill.');
 } else {
   // Claude sometimes puts his words on a line of their own: join them back on.
   const words = line.match(/^his words:\s*(.*)$/i)?.[1];
