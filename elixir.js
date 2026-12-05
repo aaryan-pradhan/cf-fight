@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import { LEDGER, fileName } from './pick.js';
+import { LEDGER, fileName, id } from './pick.js';
 
 // '' when the code compiles and prints every example's output (same tokens,
 // any spacing); else what went wrong, for Claude to fix. With anyAnswer
@@ -30,10 +30,10 @@ export function check(code, examples, anyAnswer = false) {
 }
 
 // The win commit: <Problem_Name>.cpp and its trigger line, then push.
-export function bottle(problem, code, trigger) {
+export function toLedger(problem, code, trigger) {
   const file = `${fileName(problem.name)}.cpp`;
   fs.writeFileSync(path.join(LEDGER, file), code);
-  fs.appendFileSync(path.join(LEDGER, 'triggers.md'), `${problem.contestId}${problem.index} ${problem.name} | ${trigger}\n`);
+  fs.appendFileSync(path.join(LEDGER, 'triggers.md'), `${id(problem)} ${problem.name} | ${trigger}\n`);
   execFileSync('git', ['-C', LEDGER, 'add', file, 'triggers.md']);
   execFileSync('git', ['-C', LEDGER, 'commit', '-q', '-m', `Add ${problem.name}`]);
   execFile('git', ['-C', LEDGER, 'push', '-q'], (e) => e && console.log(`Ledger push failed: ${e.message}`));

@@ -8,7 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const HANDLE = '12IQpts';
 export const LEDGER = path.join(os.homedir(), 'Documents/workspace/meow-meow-123/cf');
 
-const id = (p) => `${p.contestId}${p.index}`;
+export const id = (p) => `${p.contestId}${p.index}`;
 export const fileName = (name) => name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 // ponytail: fight count = trigger lines, so a fight counts once it is won.

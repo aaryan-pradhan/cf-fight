@@ -122,7 +122,7 @@ function evaporate() {
 // The elixir: the checked code, Copy, the problem link and the end card.
 // Enter brings the next mob: a fresh page and a fresh Claude.
 const elixir = document.getElementById('elixir');
-function uncork({ code, move, link, failed }) {
+function showElixir({ code, move, link, failed }) {
   const copy = el('button', { textContent: 'Copy', onclick: () => navigator.clipboard.writeText(code).then(() => (copy.textContent = 'Copied')) });
   const route = state.pieces.map(({ words }) => words).filter(Boolean);
   elixir.replaceChildren(
@@ -232,7 +232,7 @@ let state = start;
 bars(state);
 const events = new EventSource('/events');
 events.addEventListener('statement', (e) => show(JSON.parse(e.data)));
-events.addEventListener('elixir', (e) => uncork(JSON.parse(e.data)));
+events.addEventListener('elixir', (e) => showElixir(JSON.parse(e.data)));
 events.addEventListener('reply', (e) => {
   const next = fight(state, { type: 'reply', line: JSON.parse(e.data) });
   if (next !== state) react(state = next);

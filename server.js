@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import pty from 'node-pty';
 import { WebSocketServer } from 'ws';
 import { served } from './pick.js';
-import { check, bottle } from './elixir.js';
+import { check, toLedger } from './elixir.js';
 
 const dir = import.meta.dirname;
 const files = {
@@ -55,13 +55,13 @@ const server = http.createServer((req, res) => {
   if (!trusted(req)) return res.writeHead(403).end();
   if (req.method === 'POST' && req.url === '/reply') return body(req, (line) => (push('reply', line), res.end()));
   // The Stop hook's elixir: a failed check goes back to Claude, at most twice;
-  // a pass is bottled in the ledger. Either way the page then opens it.
+  // a pass goes to the ledger. Either way the page then opens it.
   if (req.method === 'POST' && req.url === '/elixir') return body(req, (s) => {
     let e;
     try { e = JSON.parse(s); } catch { return res.writeHead(400).end(); }
     const failed = check(e.code ?? '', statement?.examples ?? [], e.any);
     if (failed && ++fails < 3) return res.end(failed);
-    if (!failed) try { bottle(problem, e.code, e.trigger); } catch (err) { console.log(`Ledger commit failed: ${err.message}`); }
+    if (!failed) try { toLedger(problem, e.code, e.trigger); } catch (err) { console.log(`Ledger commit failed: ${err.message}`); }
     push('elixir', { code: e.code, move: e.move, link: link(problem), failed });
     res.end();
   });
