@@ -16,6 +16,7 @@ const dir = import.meta.dirname;
 const files = {
   '/': 'index.html',
   '/fight.js': 'fight.js',
+  '/roster.js': 'roster.js',
   '/phaser.js': 'node_modules/phaser/dist/phaser.min.js',
   '/xterm.js': 'node_modules/@xterm/xterm/lib/xterm.js',
   '/xterm.css': 'node_modules/@xterm/xterm/css/xterm.css',
@@ -24,7 +25,7 @@ const files = {
   '/auto-render.js': 'node_modules/katex/dist/contrib/auto-render.min.js',
   '/cf-fight.user.js': 'cf-fight.user.js',
 };
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const pages = new Set(); // open /events streams
 const key = randomUUID(); // the userscript's pass: only the served page carries it
 let host, origin, statement, untold; // untold: Claude has not had the statement yet
@@ -78,7 +79,9 @@ const server = http.createServer((req, res) => {
     req.on('close', () => pages.delete(res));
     return;
   }
-  const file = files[req.url];
+  // A sheet: the regex keeps it inside assets/.
+  const sheet = /^\/assets\/[a-z0-9-]+\/[a-z]+\.png$/.test(req.url) && fs.existsSync(path.join(dir, req.url)) && req.url.slice(1);
+  const file = files[req.url] ?? sheet;
   if (!file) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': types[path.extname(file)] });
   fs.createReadStream(path.join(dir, file)).pipe(res);
