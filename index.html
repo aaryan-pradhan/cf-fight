@@ -228,8 +228,9 @@ function showElixir({ code, move, link, failed }) {
 // Retrospective: his crux, in his words, unlocks the next mob.
 let congo = false;
 function showCongo(crux) {
+  if (elixir.hidden) return; // a stray crux line before the elixir unlocks nothing
   congo = true;
-  document.getElementById('congo')?.replaceChildren(el('h2', { textContent: 'Congo' }), el('p', { textContent: `Crux: ${crux}` }), ...enter('next mob'));
+  document.getElementById('congo').replaceChildren(el('h2', { textContent: 'Congo' }), el('p', { textContent: `Crux: ${crux}` }), ...enter('next mob'));
 }
 
 // Start screen: the Arsenal (mastered moves in gold), kills and Streak. Enter
