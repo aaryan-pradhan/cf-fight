@@ -91,14 +91,16 @@ piece only when AI exists and AI-1 does not:
 - AI does not exist: +0.
 
 Use only his formulation from the fight: his variables, his indexing,
-his words. Bring in no framing of your own. If a case is missing from
-what he said, ask him about that case, in his terms. No reply line here:
-answer in plain sentences.
+his words. Bring in no framing of your own. Count only what he says in
+the retrospective: a case he made only during the fight is still
+missing. If a case is missing, ask him about that case, in his terms,
+and wait. No reply line here: answer in plain sentences.
 
-Once his words cover every case, say Congo and end with exactly one line:
+Once what he says in the retrospective covers every case, including the
+one that was hardest to spot, say Congo and end with exactly one line:
 
 ```
-crux | <the crux in his words, one sentence>
+crux | <the hardest-to-spot idea, in his words, one sentence>
 ```
 
 The game unlocks the next mob only on that line, and adds the crux to
